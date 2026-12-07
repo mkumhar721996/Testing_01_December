@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   getCurrentUserId,
@@ -41,6 +41,7 @@ export default function DefectListPage() {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [creating, setCreating] = useState(false);
   const [toast, showToast] = useToast();
+  const latestRequest = useRef(0);
 
   useEffect(() => {
     getProjects()
@@ -62,9 +63,11 @@ export default function DefectListPage() {
   const fetchDefects = useCallback(() => {
     setLoad({ state: 'loading' });
     const params: ListParams = { q: query, ...filters };
+    const request = ++latestRequest.current;
+    // Only the newest request may update the page; older responses can arrive late.
     listDefects(projectId, params).then(
-      (data) => setLoad({ state: 'ready', data }),
-      () => setLoad({ state: 'error' }),
+      (data) => request === latestRequest.current && setLoad({ state: 'ready', data }),
+      () => request === latestRequest.current && setLoad({ state: 'error' }),
     );
   }, [projectId, query, filters]);
 

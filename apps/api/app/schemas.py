@@ -1,8 +1,11 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+# Keeps the generated tsvector column far below PostgreSQL's ~1MB limit.
+TITLE_MAX = 200
+DESCRIPTION_MAX = 20000
 Severity = Literal["Critical", "Major", "Minor", "Trivial"]
 Priority = Literal["High", "Medium", "Low"]
 
@@ -33,8 +36,8 @@ class ProjectOut(BaseModel):
 
 
 class DefectCreate(BaseModel):
-    title: str
-    description: str = ""
+    title: str = Field(max_length=TITLE_MAX)
+    description: str = Field(default="", max_length=DESCRIPTION_MAX)
     severity: Severity
     priority: Priority | None = None
 
@@ -47,8 +50,8 @@ class DefectCreate(BaseModel):
 class DefectPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    title: str | None = None
-    description: str | None = None
+    title: str | None = Field(default=None, max_length=TITLE_MAX)
+    description: str | None = Field(default=None, max_length=DESCRIPTION_MAX)
     severity: Severity | None = None
     priority: Priority | None = None
     assignee_id: int | None = None

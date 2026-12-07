@@ -123,6 +123,39 @@ describe('DefectListPage', () => {
     expect(listCalls(fetchMock)).toHaveLength(2);
   });
 
+  it('ignores a slow response that was superseded by a newer search', async () => {
+    let releaseSlow: () => void = () => {};
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const path = String(url).replace(/^\/api/, '');
+        if (path.startsWith('/projects/1/defects')) {
+          if (path.includes('q=ledger')) return json({ items: [ROWS[0]], total: 1 });
+          await new Promise<void>((resolve) => {
+            releaseSlow = resolve;
+          });
+          return json({ items: ROWS, total: 2 });
+        }
+        if (path === '/projects/1/members') return json(MEMBERS);
+        if (path === '/projects') return json([{ id: 1, name: 'Payments API' }]);
+        return json(OPTIONS);
+      }),
+    );
+    render(
+      <MemoryRouter initialEntries={['/projects/1/defects']}>
+        <Routes>
+          <Route path="/projects/:projectId/defects" element={<DefectListPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search defects' }), 'ledger');
+    expect(await screen.findByRole('link', { name: ROWS[0].title })).toBeInTheDocument();
+    releaseSlow();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByRole('link', { name: 'Refund webhook is sent twice' })).not.toBeInTheDocument();
+  });
+
   it('sends the caller in X-User-Id', async () => {
     const fetchMock = setup();
     await screen.findByRole('link', { name: 'Refund webhook is sent twice' });

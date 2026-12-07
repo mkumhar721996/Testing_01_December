@@ -45,3 +45,14 @@ def test_non_member_cannot_create(client, project, outsider):
 
 def test_missing_caller_is_unauthorised(client, project):
     assert client.get(f"/projects/{project.id}/defects").status_code == 401
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"title": "x" * 201, "severity": "Minor"},
+        {"title": "T", "severity": "Minor", "description": "x" * 20001},
+    ],
+)
+def test_oversized_create_is_rejected(client, project, reporter, payload):
+    assert create(client, project, reporter, payload).status_code == 422

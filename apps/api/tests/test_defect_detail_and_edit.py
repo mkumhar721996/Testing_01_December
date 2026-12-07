@@ -108,3 +108,8 @@ def test_mixed_allowed_and_forbidden_changes_nothing(api, reporter):
 def test_invalid_patch_is_rejected(api, reporter, body):
     assert api.patch(reporter, body).status_code == 422
     assert api.get(reporter)["title"] == "Old"
+
+
+@pytest.mark.parametrize("body", [{"title": "x" * 201}, {"description": "x" * 20001}])
+def test_oversized_patch_is_rejected(api, reporter, body):
+    assert api.patch(reporter, body).status_code == 422
