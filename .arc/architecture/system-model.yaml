@@ -1,0 +1,92 @@
+schema: 1
+revision: 1
+based_on:
+  revision: null
+  ref: ''
+provenance:
+  source: architecture-bootstrap
+  work_item_id: TESTING-01ST-DEC-CHORE-002
+  run_id: run_54ea21e5f0ca
+  ref: run:run_54ea21e5f0ca
+nodes:
+- id: component:relational-database
+  name: Relational Database
+  kind: infrastructure
+  layer: services
+  zone: data
+  repo: conn-github-d2abaff596c24bea8d64024960ed5a85
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: Persistent store for application data; runs on PostgreSQL.
+  serves: []
+  rule: Application data is stored in PostgreSQL and accessed only by the Web API.
+  adrs:
+  - ADR-0003
+  status: existing
+  external: false
+- id: component:web-api
+  name: Web API
+  kind: api_service
+  layer: apis
+  zone: application
+  repo: conn-github-d2abaff596c24bea8d64024960ed5a85
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: 'Serves the Web App: business logic, validation and persistence of application data.'
+  serves: []
+  rule: Only the Web API reads and writes the Relational Database.
+  adrs:
+  - ADR-0002
+  status: existing
+  external: false
+- id: component:web-app
+  name: Web App
+  kind: web_ui
+  layer: clients
+  zone: client
+  repo: conn-github-d2abaff596c24bea8d64024960ed5a85
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: Browser-based user interface of the web application; calls the Web API.
+  serves: []
+  rule: The Web App reaches data and business logic only through the Web API.
+  adrs:
+  - ADR-0001
+  status: existing
+  external: false
+edges:
+- id: component:web-api>component:relational-database
+  from: component:web-api
+  to: component:relational-database
+  kind: sync
+  protocol: ''
+  direction: forward
+  label: SQL
+  status: planned
+  adrs:
+  - ADR-0002
+  - ADR-0003
+- id: component:web-app>component:web-api
+  from: component:web-app
+  to: component:web-api
+  kind: sync
+  protocol: http
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0001
+  - ADR-0002
+boundaries: []
+history:
+- revision: 1
+  based_on:
+    revision: null
+    ref: ''
+  source: architecture-bootstrap
+  work_item_id: TESTING-01ST-DEC-CHORE-002
+  run_id: run_54ea21e5f0ca
+  ref: run:run_54ea21e5f0ca

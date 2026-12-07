@@ -1,0 +1,36 @@
+version: 2
+components:
+  comp_web_app:
+    name: Web App
+    repo_ref: conn-github-d2abaff596c24bea8d64024960ed5a85
+    kind: web_ui
+    integrations:
+    - to: comp_web_api
+      interaction: sync
+      via: http
+      status: planned
+      evidence: want to create common web application
+      label: HTTPS/JSON
+    zone: client
+    rule: The Web App reaches data and business logic only through the Web API.
+    adr: ADR-0001
+  comp_web_api:
+    name: Web API
+    repo_ref: conn-github-d2abaff596c24bea8d64024960ed5a85
+    kind: api_service
+    integrations:
+    - to: comp_relational_database
+      interaction: sync
+      status: planned
+      evidence: want to create common web application
+      label: SQL
+    zone: application
+    rule: Only the Web API reads and writes the Relational Database.
+    adr: ADR-0002
+  comp_relational_database:
+    name: Relational Database
+    repo_ref: conn-github-d2abaff596c24bea8d64024960ed5a85
+    kind: infrastructure
+    zone: data
+    rule: Application data is stored in PostgreSQL and accessed only by the Web API.
+    adr: ADR-0003
