@@ -1,0 +1,38 @@
+components:
+  comp_web_api:
+    mode: local
+    test_command: cd apps/api && uv run --no-sync --offline pytest
+    build_command: cd apps/api && sh build.sh
+    start_command: cd apps/api && uv run --no-sync --offline uvicorn app.main:app
+      --host {host} --port {port}
+    devloop_command: cd apps/api && uv run --no-sync --offline ruff check . && uv
+      run --no-sync --offline pytest -q
+    port_env: COMP_WEB_API_PORT
+    base_port: 8000
+    ready_check:
+      url: http://localhost:{port}/
+  comp_web_app:
+    mode: local
+    e2e_command: cd apps/web && npm run e2e
+    test_command: cd apps/web && npm test
+    build_command: cd apps/web && npm run build
+    start_command: cd apps/web && npx vite --host {host} --port {port} --strictPort
+    devloop_command: cd apps/web && npm run devloop
+    port_env: COMP_WEB_APP_PORT
+    base_port: 5173
+    ready_check:
+      url: http://localhost:{port}/
+    primary: true
+commands:
+  test: (cd apps/api && uv run --no-sync --offline pytest) && (cd apps/web && npm
+    test)
+  build: (cd apps/api && sh build.sh) && (cd apps/web && npm run build)
+  devloop: (cd apps/api && uv run --no-sync --offline ruff check . && uv run --no-sync
+    --offline pytest -q) && (cd apps/web && npm run devloop)
+ui_tests:
+  framework: playwright
+  command: cd apps/web && npx --no-install playwright test
+setup_command: (cd apps/api && uv sync) && (cd apps/web && npm ci)
+toolchain:
+  node: '22'
+  python: '3.12'
