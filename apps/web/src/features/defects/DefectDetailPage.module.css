@@ -1,0 +1,44 @@
+.mono {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.prop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.preLine {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history li {
+  padding: var(--space-1) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.history li:last-child {
+  border-bottom: 0;
+}
+
+.skeletonRow {
+  height: var(--control-height-md);
+}
