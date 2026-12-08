@@ -1,0 +1,189 @@
+.detail {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.media,
+.opts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--density-gap);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.desc {
+  margin: 0;
+  color: var(--color-fg-muted);
+  line-height: var(--line-height-relaxed);
+}
+
+.cat {
+  margin: 0;
+  color: var(--color-fg-faint);
+  font-size: var(--font-size-sm);
+}
+
+.photo {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle) center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-fg-faint);
+}
+
+.photoEmpty {
+  border: var(--border-width) dashed var(--color-border);
+}
+
+.avail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.availNote {
+  margin: 0;
+  color: var(--color-fg-muted);
+}
+
+.group {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--density-padding);
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.group legend {
+  padding: 0 var(--space-1);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-lg);
+}
+
+.groupError {
+  border-color: var(--color-danger);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.help {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--color-surface-subtle);
+}
+
+.row:has(input:checked) {
+  background: var(--color-primary-soft);
+}
+
+.row:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.row input {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  accent-color: var(--color-primary);
+  flex: none;
+  margin: 0;
+}
+
+.optName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.optPrice {
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--density-padding);
+}
+
+.priceLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.priceLabel {
+  color: var(--color-fg-muted);
+}
+
+.priceNow {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.priceBreak {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+.actions button {
+  min-height: var(--control-height-lg);
+}
+
+.skelLine {
+  height: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.skelMedia {
+  aspect-ratio: 4 / 3;
+}
