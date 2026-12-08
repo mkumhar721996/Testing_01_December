@@ -9,6 +9,11 @@ function toggle(ids: number[], id: number): number[] {
   return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
 }
 
+// Only relative paths and http(s) URLs are shown as the item photo.
+function isSafePhotoUrl(url: string | null): url is string {
+  return url !== null && (/^https?:\/\//i.test(url) || (url.startsWith('/') && !url.startsWith('//')));
+}
+
 export default function ItemDetail({ item, onAddToOrder }: Props) {
   const [sizeId, setSizeId] = useState<number | null>(null);
   const [addonIds, setAddonIds] = useState<number[]>([]);
@@ -40,13 +45,10 @@ export default function ItemDetail({ item, onAddToOrder }: Props) {
       <div className={styles.media}>
         <h1 className={styles.title}>{item.name}</h1>
         <p className={styles.cat}>{item.category}</p>
-        {item.photo_url ? (
-          <div
-            className={styles.photo}
-            role="img"
-            aria-label={`Photo of ${item.name}`}
-            style={{ backgroundImage: `url("${item.photo_url}")` }}
-          />
+        {isSafePhotoUrl(item.photo_url) ? (
+          <div className={styles.photo}>
+            <img className={styles.photoImg} src={item.photo_url} alt={`Photo of ${item.name}`} />
+          </div>
         ) : (
           <div className={`${styles.photo} ${styles.photoEmpty}`}>No photo yet</div>
         )}

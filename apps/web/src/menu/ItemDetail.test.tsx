@@ -20,6 +20,18 @@ describe('ItemDetail', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
+  it('renders the photo as an image element and ignores unsafe photo URLs', () => {
+    const { unmount } = render(<ItemDetail item={margherita} />);
+    expect(screen.getByRole('img', { name: 'Photo of Margherita pizza' })).toHaveAttribute(
+      'src',
+      '/photos/margherita.jpg',
+    );
+    unmount();
+    render(<ItemDetail item={{ ...margherita, photo_url: 'javascript:alert(1)' }} />);
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('No photo yet')).toBeInTheDocument();
+  });
+
   it('lets each size be chosen, none preselected, marked required', () => {
     render(<ItemDetail item={margherita} />);
     const group = screen.getByRole('group', { name: /size/i });

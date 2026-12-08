@@ -26,7 +26,7 @@ class ItemSize(Base):
     __tablename__ = "item_sizes"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"))
+    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
     name: Mapped[str] = mapped_column(String(100))
     # The size's own full price; it replaces the item's base price.
     price_cents: Mapped[int]
@@ -36,7 +36,7 @@ class ItemAddon(Base):
     __tablename__ = "item_addons"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"))
+    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
     name: Mapped[str] = mapped_column(String(100))
     price_cents: Mapped[int]
 
@@ -45,5 +45,5 @@ class ItemRemoval(Base):
     __tablename__ = "item_removals"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"))
+    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
     name: Mapped[str] = mapped_column(String(100))
