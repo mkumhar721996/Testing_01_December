@@ -99,6 +99,58 @@ describe('MenuSearchPage', () => {
     expect(screen.getByRole('list', { name: 'Search results' })).toBeInTheDocument();
   });
 
+  it('uses the singular heading for one match', async () => {
+    fetchMock.mockReturnValue(respond([item(1, 'Tiramisu', 'Desserts')]));
+    render(<MenuSearchPage />);
+    await type('tiramisu');
+    expect(screen.getByText('1 dish matches “tiramisu”')).toBeInTheDocument();
+  });
+
+  it('sends only the final term after fast typing', async () => {
+    fetchMock.mockReturnValue(respond(lemon));
+    render(<MenuSearchPage />);
+    const field = screen.getByLabelText('Search dishes');
+    fireEvent.change(field, { target: { value: 'l' } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    fireEvent.change(field, { target: { value: 'lem' } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('/menu/search?q=lem', expect.anything());
+  });
+
+  it('trims the term before searching', async () => {
+    fetchMock.mockReturnValue(respond(lemon));
+    render(<MenuSearchPage />);
+    await type('  lemon  ');
+    expect(fetchMock).toHaveBeenCalledWith('/menu/search?q=lemon', expect.anything());
+  });
+
+  it('does not request anything for a blank term', async () => {
+    render(<MenuSearchPage />);
+    await type('   ');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByText('Find a dish quickly')).toBeInTheDocument();
+  });
+
+  it('shows the error alert when the request rejects', async () => {
+    fetchMock.mockRejectedValue(new Error('offline'));
+    render(<MenuSearchPage />);
+    await type('lemon');
+    expect(screen.getByRole('alert')).toHaveTextContent("We couldn't search the menu");
+    expect(screen.queryByText('No dishes match your search')).toBeNull();
+  });
+
+  it('shows no sign-in prompt after a search', async () => {
+    fetchMock.mockReturnValue(respond(lemon));
+    render(<MenuSearchPage />);
+    await type('lemon');
+    expect(screen.queryByText(/sign in/i, { selector: 'button, a, h1, h2' })).toBeNull();
+  });
+
   it('searches immediately on submit', async () => {
     fetchMock.mockReturnValue(respond(lemon));
     render(<MenuSearchPage />);

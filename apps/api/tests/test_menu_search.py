@@ -43,6 +43,43 @@ def test_too_long_term_rejected(client):
     assert client.get("/menu/search", params={"q": "a" * 101}).status_code == 422
 
 
+def test_term_of_exactly_100_characters_accepted(client):
+    assert client.get("/menu/search", params={"q": "a" * 100}).status_code == 200
+
+
+def test_surrounding_whitespace_is_ignored(client):
+    assert names(client, "  pizza  ") == names(client, "pizza")
+    assert "Margherita pizza" in names(client, "  pizza  ")
+
+
+def test_search_is_read_only(client):
+    assert client.post("/menu/search", params={"q": "pizza"}).status_code == 405
+
+
+def test_description_only_matches_follow_name_matches(client):
+    items = client.get("/menu/search", params={"q": "lemon"}).json()
+    assert [i["name"] for i in items] == [
+        "Lemon sorbet",
+        "Fresh lemonade",
+        "Crispy calamari",
+    ]
+
+
+def test_every_result_has_category_and_price(client):
+    for item in client.get("/menu/search", params={"q": "e"}).json():
+        assert item["category"]
+        assert isinstance(item["price_cents"], int)
+
+
+def test_result_without_photo_has_null_photo_url(client):
+    item = client.get("/menu/search", params={"q": "pizza"}).json()[0]
+    assert item["photo_url"] is None
+
+
+def test_missing_q_returns_empty(client):
+    assert client.get("/menu/search").json() == []
+
+
 def test_result_shape(client):
     item = client.get("/menu/search", params={"q": "caesar"}).json()[0]
     assert item["price_cents"] == 1250
