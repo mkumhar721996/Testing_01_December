@@ -1,0 +1,44 @@
+openapi: 3.1.0
+info:
+  title: comp_web_api
+  version: 0.1.0
+paths:
+  /menu/search:
+    get:
+      summary: Search the menu
+      description: >-
+        Anonymous, read-only. Case-insensitive substring match over menu item name and
+        description; one flat list across categories, name matches first.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+            default: ""
+      responses:
+        "200":
+          description: Matching items; empty when the term is blank or matches nothing.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuSearchResult"
+        "422":
+          description: The term is longer than 100 characters.
+components:
+  schemas:
+    MenuSearchResult:
+      type: object
+      required: [id, name, description, price_cents, photo_url, available, category, matched_in]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        price_cents: { type: integer }
+        photo_url: { type: [string, "null"] }
+        available: { type: boolean }
+        category: { type: string }
+        matched_in: { type: string, enum: [name, description] }
