@@ -83,10 +83,6 @@
   font-size: var(--font-size-lg);
 }
 
-.groupError {
-  border-color: var(--color-danger);
-}
-
 .head {
   display: flex;
   align-items: center;
@@ -173,17 +169,6 @@
   color: var(--color-fg-muted);
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  padding-top: var(--space-1);
-}
-
-.actions button {
-  min-height: var(--control-height-lg);
 }
 
 .skelLine {

@@ -92,27 +92,9 @@ describe('ItemDetail', () => {
     expect(price()).toHaveTextContent('$17.50');
     expect(screen.getByText('Sold out')).toBeInTheDocument();
     expect(screen.queryByText('Available')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /unavailable/i })).toBeDisabled();
     screen.getAllByRole('radio').forEach((r) => expect(r).toBeEnabled());
     screen.getAllByRole('checkbox').forEach((c) => expect(c).toBeEnabled());
     fireEvent.click(screen.getByRole('radio', { name: /Large/ }));
     expect(price()).toHaveTextContent('$21.00');
-  });
-
-  it('asks for a size when adding without one', () => {
-    const onAdd = vi.fn();
-    render(<ItemDetail item={margherita} onAddToOrder={onAdd} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add to order' }));
-    expect(screen.getByText('Choose a size to continue.')).toBeVisible();
-    expect(screen.getAllByRole('radio')[0]).toHaveFocus();
-    expect(onAdd).not.toHaveBeenCalled();
-  });
-
-  it('calls onAddToOrder once a size is chosen', () => {
-    const onAdd = vi.fn();
-    render(<ItemDetail item={margherita} onAddToOrder={onAdd} />);
-    fireEvent.click(screen.getByRole('radio', { name: /Large/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Add to order' }));
-    expect(onAdd).toHaveBeenCalledTimes(1);
   });
 });

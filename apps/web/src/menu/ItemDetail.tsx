@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import styles from './ItemDetail.module.css';
 import { computeTotalCents, formatMoney } from './price';
 import type { ItemDetail as ItemDetailData } from './types';
 
-type Props = { item: ItemDetailData; onAddToOrder?: () => void };
+type Props = { item: ItemDetailData };
 
 function toggle(ids: number[], id: number): number[] {
   return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
@@ -14,12 +14,10 @@ function isSafePhotoUrl(url: string | null): url is string {
   return url !== null && (/^https?:\/\//i.test(url) || (url.startsWith('/') && !url.startsWith('//')));
 }
 
-export default function ItemDetail({ item, onAddToOrder }: Props) {
+export default function ItemDetail({ item }: Props) {
   const [sizeId, setSizeId] = useState<number | null>(null);
   const [addonIds, setAddonIds] = useState<number[]>([]);
   const [removalIds, setRemovalIds] = useState<number[]>([]);
-  const [sizeError, setSizeError] = useState(false);
-  const firstSize = useRef<HTMLInputElement>(null);
 
   const money = (cents: number) => formatMoney(cents, item.currency);
   const total = computeTotalCents(item, sizeId, addonIds);
@@ -30,15 +28,6 @@ export default function ItemDetail({ item, onAddToOrder }: Props) {
     : item.sizes.length > 0
       ? 'Base price. Choose a size to see its price.'
       : 'Base price.';
-
-  function handleAdd() {
-    if (item.sizes.length > 0 && sizeId === null) {
-      setSizeError(true);
-      firstSize.current?.focus();
-      return;
-    }
-    onAddToOrder?.();
-  }
 
   return (
     <div className={styles.detail}>
@@ -69,10 +58,7 @@ export default function ItemDetail({ item, onAddToOrder }: Props) {
 
       <div className={styles.opts}>
         {item.sizes.length > 0 && (
-          <fieldset
-            className={`${styles.group} ${sizeError ? styles.groupError : ''}`}
-            aria-describedby="size-help"
-          >
+          <fieldset className={styles.group} aria-describedby="size-help">
             <legend>Size</legend>
             <div className={styles.head}>
               <span className="badge badge-warning">Required</span>
@@ -80,24 +66,19 @@ export default function ItemDetail({ item, onAddToOrder }: Props) {
                 Choose one. Each size has its own price.
               </p>
             </div>
-            {item.sizes.map((s, i) => (
+            {item.sizes.map((s) => (
               <label key={s.id} className={styles.row}>
                 <input
-                  ref={i === 0 ? firstSize : undefined}
                   type="radio"
                   name="size"
                   required
                   checked={sizeId === s.id}
-                  onChange={() => {
-                    setSizeId(s.id);
-                    setSizeError(false);
-                  }}
+                  onChange={() => setSizeId(s.id)}
                 />
                 <span className={styles.optName}>{s.name}</span>
                 <span className={styles.optPrice}>{money(s.price_cents)}</span>
               </label>
             ))}
-            {sizeError && <p className="field-error">Choose a size to continue.</p>}
           </fieldset>
         )}
 
@@ -150,17 +131,6 @@ export default function ItemDetail({ item, onAddToOrder }: Props) {
             </span>
           </div>
           <p className={styles.priceBreak}>{breakdown}</p>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!item.available}
-              aria-label={item.available ? undefined : 'Add to order, unavailable'}
-              onClick={handleAdd}
-            >
-              Add to order
-            </button>
-          </div>
         </div>
       </div>
     </div>
