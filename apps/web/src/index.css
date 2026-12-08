@@ -1,4 +1,9 @@
+@import '../design/tokens.css';
+@import '../design/prototype-utils.css';
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-family-body);
+  color: var(--color-fg);
+  background: var(--color-bg);
 }

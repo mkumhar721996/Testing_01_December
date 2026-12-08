@@ -1,0 +1,130 @@
+.menuHeader {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--header-height);
+  padding: 0 var(--page-gutter);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.menuBrand {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-xl);
+  color: var(--color-fg);
+  flex: 1;
+}
+
+.wrap {
+  display: block;
+  width: 100%;
+  max-width: var(--container-xl);
+  margin-inline: auto;
+  padding: var(--density-padding) var(--page-gutter);
+  padding-bottom: var(--space-8);
+  box-sizing: border-box;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
+}
+
+.searchForm {
+  display: flex;
+  gap: var(--space-1);
+  align-items: flex-end;
+  max-width: var(--container-md);
+}
+
+.searchForm :global(.field) {
+  flex: 1;
+  min-width: 0;
+}
+
+.searchForm :global(.btn) {
+  min-height: var(--control-height-lg);
+}
+
+.searchBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--space-1);
+  display: inline-flex;
+  color: var(--color-fg-muted);
+  pointer-events: none;
+}
+
+.searchBox :global(.input) {
+  width: 100%;
+  min-height: var(--control-height-lg);
+  padding-left: var(--space-5);
+  padding-right: var(--space-5);
+}
+
+.searchBox .searchClear {
+  position: absolute;
+  right: 0;
+  min-width: var(--control-height-lg);
+  min-height: var(--control-height-lg);
+}
+
+.searchBox .searchClear[hidden] {
+  display: none;
+}
+
+.results {
+  margin-top: var(--density-gap);
+}
+
+.resultsHead {
+  margin: var(--space-3) 0 var(--density-gap);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
+.grid {
+  display: grid;
+  gap: var(--density-gap);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.emptyHeading {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  color: var(--color-fg);
+}
+
+.emptyText {
+  margin: 0;
+}
+
+.skelCard {
+  display: grid;
+  grid-template-columns: var(--space-9) minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--density-padding);
+}
+
+.skelPhoto {
+  aspect-ratio: 1;
+}
+
+.skelLine {
+  height: var(--space-2);
+  margin-bottom: var(--space-1);
+}
