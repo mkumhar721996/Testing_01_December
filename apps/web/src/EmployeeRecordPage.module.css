@@ -1,0 +1,30 @@
+.idHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mono {
+  font-family: var(--font-family-mono);
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--density-gap);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-fg-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.row {
+  display: contents;
+}
