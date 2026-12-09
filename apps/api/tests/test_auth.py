@@ -53,6 +53,25 @@ def test_throttle_does_not_lock_out_other_addresses(anon_client, hr):
     assert ok.status_code == 200
 
 
+def test_password_spraying_from_one_address_is_throttled(anon_client, hr):
+    for i in range(30):
+        r = anon_client.post(
+            "/auth/login", json={"email": f"nobody{i}@northwind.example", "password": "x"}
+        )
+        assert r.status_code == 401
+    r = anon_client.post("/auth/login", json={"email": hr.work_email, "password": PASSWORD})
+    assert r.status_code == 429
+
+
+def test_failure_store_is_bounded(monkeypatch):
+    from app.routers import auth
+
+    monkeypatch.setattr(auth, "MAX_TRACKED_KEYS", 10)
+    for i in range(50):
+        auth._record_failure(f"k{i}")
+    assert len(auth._failures) <= 10
+
+
 def test_terminated_cannot_accept_invitation(hr_client, anon_client, fake_mailer, valid):
     eid = hr_client.post("/employees", json=valid).json()["id"]
     hr_client.patch(f"/employees/{eid}", json={"status": "Terminated"})

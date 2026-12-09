@@ -28,36 +28,47 @@ def _refused() -> HTTPException:
     return HTTPException(status_code=401, detail="We couldn't sign you in.")
 
 
-MAX_FAILURES = 5
 WINDOW = timedelta(minutes=15)
+MAX_TRACKED_KEYS = 10_000
 _failures: dict[str, list[datetime]] = {}
 _DUMMY_HASH = hash_password("dummy-password")
 
 
-def _throttle_keys(email: str, request: Request) -> list[str]:
-    # One key per email and IP pair, so an attacker cannot lock the real employee out.
-    return [f"{email}|{request.client.host if request.client else ''}"]
+def _throttle_limits(email: str, request: Request) -> dict[str, int]:
+    """Failed-attempt limits per window. The pair limit is low; the IP limit stops password
+    spraying across emails; the email limit stops guessing across IPs but is high, so an
+    attacker cannot cheaply lock the real employee out."""
+    ip = request.client.host if request.client else ""
+    return {f"pair:{email}|{ip}": 5, f"ip:{ip}": 30, f"email:{email}": 50}
 
 
 def _recent(key: str) -> list[datetime]:
     cutoff = utcnow() - WINDOW
-    _failures[key] = [t for t in _failures.get(key, []) if t > cutoff]
-    return _failures[key]
+    return [t for t in _failures.get(key, []) if t > cutoff]
+
+
+def _record_failure(key: str) -> None:
+    if key not in _failures and len(_failures) >= MAX_TRACKED_KEYS:
+        for stale in [k for k in _failures if not _recent(k)]:
+            del _failures[stale]
+        if len(_failures) >= MAX_TRACKED_KEYS:
+            _failures.pop(next(iter(_failures)))
+    _failures[key] = [*_recent(key), utcnow()]
 
 
 @router.post("/login")
 def login(body: LoginIn, request: Request, db: DbSession = Depends(get_session)) -> dict:
     email = body.email.strip().lower()
-    keys = _throttle_keys(email, request)
-    if any(len(_recent(k)) >= MAX_FAILURES for k in keys):
+    limits = _throttle_limits(email, request)
+    if any(len(_recent(k)) >= limit for k, limit in limits.items()):
         raise HTTPException(status_code=429, detail="Too many attempts. Try again later.")
     account = db.query(Account).filter_by(email=email).first()
     # Always run one scrypt verification so timing does not reveal whether the email exists.
     stored = account.password_hash if account and account.password_hash else _DUMMY_HASH
     valid = verify_password(body.password, stored)
     if account is None or account.password_hash is None or not valid:
-        for k in keys:
-            _failures[k].append(utcnow())
+        for k in limits:
+            _record_failure(k)
         raise _refused()
     employee = db.get(Employee, account.employee_id)
     if employee.status == EmployeeStatus.TERMINATED.value:
