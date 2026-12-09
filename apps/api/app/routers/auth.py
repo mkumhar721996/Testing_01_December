@@ -52,7 +52,9 @@ def _record_failure(key: str) -> None:
         for stale in [k for k in _failures if not _recent(k)]:
             del _failures[stale]
         if len(_failures) >= MAX_TRACKED_KEYS:
-            _failures.pop(next(iter(_failures)))
+            # Full of live keys: never evict them, or flooding distinct emails would reset
+            # other users' counters. The new key goes untracked until old ones expire.
+            return
     _failures[key] = [*_recent(key), utcnow()]
 
 
