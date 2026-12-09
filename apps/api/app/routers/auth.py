@@ -35,7 +35,8 @@ _DUMMY_HASH = hash_password("dummy-password")
 
 
 def _throttle_keys(email: str, request: Request) -> list[str]:
-    return [f"email:{email}", f"ip:{request.client.host if request.client else ''}"]
+    # One key per email and IP pair, so an attacker cannot lock the real employee out.
+    return [f"{email}|{request.client.host if request.client else ''}"]
 
 
 def _recent(key: str) -> list[datetime]:

@@ -40,6 +40,19 @@ def test_login_throttled_after_repeated_failures(anon_client, hr):
     assert anon_client.post("/auth/login", json={**creds, "password": PASSWORD}).status_code == 429
 
 
+def test_throttle_does_not_lock_out_other_addresses(anon_client, hr):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    creds = {"email": hr.work_email, "password": "wrong-password"}
+    for _ in range(5):
+        anon_client.post("/auth/login", json=creds)
+    other = TestClient(app, client=("203.0.113.9", 50000))
+    ok = other.post("/auth/login", json={**creds, "password": PASSWORD})
+    assert ok.status_code == 200
+
+
 def test_terminated_cannot_accept_invitation(hr_client, anon_client, fake_mailer, valid):
     eid = hr_client.post("/employees", json=valid).json()["id"]
     hr_client.patch(f"/employees/{eid}", json={"status": "Terminated"})
