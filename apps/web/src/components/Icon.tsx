@@ -1,0 +1,9 @@
+import spriteUrl from '../../design/icons.svg?url';
+
+export default function Icon({ name }: { name: string }) {
+  return (
+    <svg className="icon" aria-hidden="true">
+      <use href={`${spriteUrl}#i-${name}`} />
+    </svg>
+  );
+}
