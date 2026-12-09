@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
 from app import clock
@@ -9,14 +10,26 @@ from app.models import EmailToken, LoginThrottle, Session, User
 from app.security import hash_password, hash_token, new_token, verify_password
 from app.services.mail import send_email
 
+LINK_COOLDOWN_SECONDS = 60
+# Checked for unknown emails so a sign-in takes as long whether or not the account exists.
+_DUMMY_HASH = hash_password("not-a-real-password")
+
 
 def err(status: int, code: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code})
 
 
 def issue_link(db: DbSession, user: User, purpose: str) -> None:
-    raw, hashed = new_token()
     now = clock.now()
+    recent = (
+        db.query(EmailToken)
+        .filter_by(user_id=user.id, purpose=purpose, used_at=None)
+        .filter(EmailToken.created_at > now - timedelta(seconds=LINK_COOLDOWN_SECONDS))
+        .first()
+    )
+    if recent:
+        return
+    raw, hashed = new_token()
     db.add(
         EmailToken(
             user_id=user.id,
@@ -38,7 +51,11 @@ def register(db: DbSession, name: str, email: str, password: str) -> User:
         raise err(409, "email_taken")
     user = User(name=name.strip(), email=email, password_hash=hash_password(password))
     db.add(user)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise err(409, "email_taken") from None
     issue_link(db, user, "verify")
     db.commit()
     return user
@@ -50,10 +67,15 @@ def login(db: DbSession, email: str, password: str) -> str:
     if throttle and throttle.locked_until and clock.as_utc(throttle.locked_until) > now:
         raise err(429, "sign_in_paused")
     user = db.query(User).filter_by(email=email).first()
-    if not user or not verify_password(password, user.password_hash):
+    password_ok = verify_password(password, user.password_hash if user else _DUMMY_HASH)
+    if not user or not password_ok:
         if not throttle:
             throttle = LoginThrottle(email=email, failed_count=0)
             db.add(throttle)
+        elif throttle.locked_until:
+            # The lockout has expired: start a fresh count.
+            throttle.failed_count = 0
+            throttle.locked_until = None
         throttle.failed_count += 1
         if throttle.failed_count >= settings.max_failed_logins:
             throttle.locked_until = now + timedelta(minutes=settings.lockout_minutes)

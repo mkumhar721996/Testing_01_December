@@ -163,3 +163,39 @@ def test_order_gate(register, login, db, client):
     assert r.status_code == 403 and r.json()["detail"]["code"] == "email_not_verified"
     client.post("/api/auth/verify-email", json={"token": token_from(db, "/verify-email")})
     assert client.get("/_gate").status_code == 200
+
+
+def test_forgot_and_resend_have_a_cooldown(register, db, client, fake_clock):
+    register()
+    for _ in range(3):
+        client.post("/api/auth/password/forgot", json={"email": EMAIL})
+        client.post("/api/auth/verification/resend", json={"email": EMAIL})
+    assert db.query(OutboxEmail).count() == 2  # register's verify link + one reset link
+    fake_clock.t += timedelta(minutes=2)
+    client.post("/api/auth/password/forgot", json={"email": EMAIL})
+    assert db.query(OutboxEmail).count() == 3
+
+
+def test_failure_after_lockout_expiry_starts_a_fresh_count(register, login, fake_clock):
+    register()
+    for _ in range(5):
+        login(password="bad-password")
+    fake_clock.t += timedelta(minutes=15)
+    assert login(password="bad-password").status_code == 401
+    assert login().status_code == 200
+
+
+def test_unknown_email_still_verifies_a_password(register, login, monkeypatch):
+    calls = []
+    real = verify_password
+    monkeypatch.setattr(
+        "app.services.auth.verify_password", lambda p, s: calls.append(1) or real(p, s)
+    )
+    login(email="nobody@example.com")
+    assert calls
+
+
+def test_mail_log_does_not_contain_the_link(register, caplog):
+    caplog.set_level("INFO")
+    register()
+    assert "token=" not in caplog.text
