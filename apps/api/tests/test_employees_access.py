@@ -22,3 +22,11 @@ def test_terminated_hidden_from_non_hr(hr_client, user_client, valid):
     hr_client.patch(f"/employees/{eid}", json={"status": "Terminated"})
     assert user_client.get(f"/employees/{eid}").status_code == 404
     assert hr_client.get(f"/employees/{eid}").status_code == 200
+
+
+def test_non_hr_does_not_see_personal_details(hr_client, user_client, valid):
+    eid = hr_client.post("/employees", json={**valid, "phone": "555", "address": "1 High St"}).json()["id"]
+    seen = user_client.get(f"/employees/{eid}").json()
+    assert seen["phone"] is None and seen["address"] is None
+    assert seen["job_title"] == valid["job_title"]
+    assert hr_client.get(f"/employees/{eid}").json()["phone"] == "555"

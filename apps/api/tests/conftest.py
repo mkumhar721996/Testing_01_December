@@ -54,6 +54,9 @@ def fake_mailer():
 
 @pytest.fixture(autouse=True)
 def overrides(session, fake_mailer):
+    from app.routers import auth
+
+    auth._failures.clear()
     app.dependency_overrides[get_session] = lambda: session
     app.dependency_overrides[get_mailer] = lambda: fake_mailer
     yield

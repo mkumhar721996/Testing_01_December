@@ -1,6 +1,6 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session as DbSession
 
@@ -28,12 +28,35 @@ def _refused() -> HTTPException:
     return HTTPException(status_code=401, detail="We couldn't sign you in.")
 
 
+MAX_FAILURES = 5
+WINDOW = timedelta(minutes=15)
+_failures: dict[str, list[datetime]] = {}
+_DUMMY_HASH = hash_password("dummy-password")
+
+
+def _throttle_keys(email: str, request: Request) -> list[str]:
+    return [f"email:{email}", f"ip:{request.client.host if request.client else ''}"]
+
+
+def _recent(key: str) -> list[datetime]:
+    cutoff = utcnow() - WINDOW
+    _failures[key] = [t for t in _failures.get(key, []) if t > cutoff]
+    return _failures[key]
+
+
 @router.post("/login")
-def login(body: LoginIn, db: DbSession = Depends(get_session)) -> dict:
-    account = db.query(Account).filter_by(email=body.email.strip().lower()).first()
-    if account is None or account.password_hash is None:
-        raise _refused()
-    if not verify_password(body.password, account.password_hash):
+def login(body: LoginIn, request: Request, db: DbSession = Depends(get_session)) -> dict:
+    email = body.email.strip().lower()
+    keys = _throttle_keys(email, request)
+    if any(len(_recent(k)) >= MAX_FAILURES for k in keys):
+        raise HTTPException(status_code=429, detail="Too many attempts. Try again later.")
+    account = db.query(Account).filter_by(email=email).first()
+    # Always run one scrypt verification so timing does not reveal whether the email exists.
+    stored = account.password_hash if account and account.password_hash else _DUMMY_HASH
+    valid = verify_password(body.password, stored)
+    if account is None or account.password_hash is None or not valid:
+        for k in keys:
+            _failures[k].append(utcnow())
         raise _refused()
     employee = db.get(Employee, account.employee_id)
     if employee.status == EmployeeStatus.TERMINATED.value:
@@ -56,6 +79,9 @@ def accept_invitation(body: AcceptIn, db: DbSession = Depends(get_session)) -> d
     if inv is None or inv.used_at is not None or inv.expires_at < utcnow():
         raise HTTPException(status_code=400, detail="This invitation link is no longer valid.")
     account = db.get(Account, inv.account_id)
+    employee = db.get(Employee, account.employee_id)
+    if employee.status == EmployeeStatus.TERMINATED.value:
+        raise HTTPException(status_code=400, detail="This invitation link is no longer valid.")
     account.password_hash = hash_password(body.password)
     inv.used_at = utcnow()
     db.commit()

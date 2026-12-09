@@ -5,7 +5,7 @@ from app.db import get_session
 from app.deps import current_account, require_hr
 from app.mailer import Mailer, get_mailer
 from app.models import Account, Employee, EmployeeStatus
-from app.schemas import EmployeeCreate, EmployeeCreated, EmployeeOut, EmployeeUpdate
+from app.schemas import EmployeeCreate, EmployeeCreated, EmployeeOut, EmployeeUpdate, PersonalDetails
 from app.services import employees as service
 
 router = APIRouter(prefix="/employees", tags=["employees"])
@@ -50,14 +50,18 @@ def read(
     employee_id: int,
     account: Account = Depends(current_account),
     db: DbSession = Depends(get_session),
-) -> Employee:
+) -> EmployeeOut:
     employee = db.get(Employee, employee_id)
     hidden = employee is not None and (
         employee.status == EmployeeStatus.TERMINATED.value and not account.is_hr
     )
     if employee is None or hidden:
         raise HTTPException(status_code=404, detail="Employee not found.")
-    return employee
+    out = EmployeeOut.model_validate(employee)
+    if account.is_hr or account.employee_id == employee.id:
+        return out
+    # Everyone else gets the job details only, never the personal details.
+    return out.model_copy(update={f: None for f in PersonalDetails.model_fields})
 
 
 @router.patch("/{employee_id}", response_model=EmployeeOut)
