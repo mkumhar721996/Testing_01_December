@@ -4,6 +4,6 @@ import App from './App';
 describe('App', () => {
   it('renders the heading', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'comp_web_app' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Import employees' })).toBeInTheDocument();
   });
 });
