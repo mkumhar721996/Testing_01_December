@@ -1,0 +1,18 @@
+.cats {
+  position: sticky;
+  top: var(--header-height);
+  z-index: var(--z-dropdown);
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  padding: var(--space-1) 0;
+  background: var(--color-bg);
+}
+
+.chip {
+  min-height: var(--control-height-lg);
+  cursor: pointer;
+  white-space: nowrap;
+  font: inherit;
+  font-size: var(--font-size-md);
+}
