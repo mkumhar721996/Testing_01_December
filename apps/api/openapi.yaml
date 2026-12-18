@@ -1,0 +1,64 @@
+openapi: 3.0.3
+info:
+  title: comp_web_api
+  version: 0.1.0
+paths:
+  /api/menu/categories:
+    get:
+      summary: List menu categories
+      responses:
+        '200':
+          description: All categories
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [categories]
+                properties:
+                  categories:
+                    type: array
+                    items: { $ref: '#/components/schemas/MenuCategory' }
+  /api/menu/items:
+    get:
+      summary: List menu items, optionally by category and search term
+      parameters:
+        - name: category
+          in: query
+          required: false
+          description: Only items in this category; omit for every category.
+          schema: { type: integer }
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive literal substring of the item name or description.
+          schema: { type: string, maxLength: 100 }
+      responses:
+        '200':
+          description: Up to 50 matching items
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/MenuItem' }
+        '422':
+          description: Invalid parameter, e.g. q longer than 100 characters
+components:
+  schemas:
+    MenuCategory:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    MenuItem:
+      type: object
+      required: [id, category_id, name, description]
+      properties:
+        id: { type: integer }
+        category_id: { type: integer }
+        name: { type: string }
+        description: { type: string }
