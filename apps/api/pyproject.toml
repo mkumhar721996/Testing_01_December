@@ -9,6 +9,7 @@ dependencies = [
     "sqlalchemy>=2.0",
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.4",
+    "python-multipart==0.0.34",
 ]
 
 [dependency-groups]
@@ -24,6 +25,8 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["postgres: needs a reachable PostgreSQL (DATABASE_URL); run on request"]
+addopts = "-m 'not postgres'"
 
 [tool.ruff]
 line-length = 100

@@ -1,0 +1,76 @@
+openapi: 3.1.0
+info:
+  title: comp_web_api
+  version: 0.1.0
+paths:
+  /employees/{employee_id}/documents:
+    parameters:
+      - {name: employee_id, in: path, required: true, schema: {type: integer}}
+    post:
+      summary: Attach a document (HR only)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [doc_type, file]
+              properties:
+                doc_type: {type: string, enum: [Contract, ID copy, Certificate, Offer letter]}
+                file: {type: string, format: binary, description: PDF, Word or JPEG/PNG, up to 10 MB}
+                hr_only: {type: boolean, default: false}
+      responses:
+        "201": {description: Attached, content: {application/json: {schema: {$ref: "#/components/schemas/HrDocument"}}}}
+        "401": {description: Not signed in}
+        "403": {description: Caller is not HR}
+        "413": {description: File over 10 MB}
+        "415": {description: File type not allowed}
+        "422": {description: Unknown document type}
+    get:
+      summary: List documents visible to the caller
+      responses:
+        "200":
+          description: HR sees all documents; the employee sees their own non-HR-only documents (without hr_only)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [viewer_role, documents]
+                properties:
+                  viewer_role: {type: string, enum: [hr, self]}
+                  documents:
+                    type: array
+                    items: {$ref: "#/components/schemas/HrDocument"}
+        "401": {description: Not signed in}
+        "403": {description: Another employee's record}
+  /employees/{employee_id}/documents/{document_id}:
+    patch:
+      summary: Mark a document HR-only or visible (HR only)
+      parameters:
+        - {name: document_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hr_only]
+              properties:
+                hr_only: {type: boolean}
+      responses:
+        "200": {description: Updated, content: {application/json: {schema: {$ref: "#/components/schemas/HrDocument"}}}}
+        "401": {description: Not signed in}
+        "403": {description: Caller is not HR}
+        "404": {description: Document not on this employee}
+components:
+  schemas:
+    HrDocument:
+      type: object
+      required: [id, doc_type, file_name, size_bytes, created_at]
+      properties:
+        id: {type: integer}
+        doc_type: {type: string}
+        file_name: {type: string}
+        size_bytes: {type: integer}
+        created_at: {type: string, format: date-time}
+        hr_only: {type: boolean, description: Omitted for employees}

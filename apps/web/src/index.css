@@ -1,3 +1,6 @@
+@import '../design/tokens.css';
+@import '../design/prototype-utils.css';
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;

@@ -1,6 +1,18 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-from app.routers import health
+from app.db import init_db
+from app.routers import documents, health
 
-app = FastAPI(title="comp_web_api")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    init_db()
+    yield
+
+
+app = FastAPI(title="comp_web_api", lifespan=lifespan)
 app.include_router(health.router)
+app.include_router(documents.router)
