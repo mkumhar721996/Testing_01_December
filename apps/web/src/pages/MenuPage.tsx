@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { fetchMenu, type Menu, type MenuItem } from '../api/menu';
 import { useCart } from '../cart/CartProvider';
 import CartPill from '../components/CartPill';
@@ -167,18 +168,32 @@ export default function MenuPage() {
         />
       )}
 
-      {toast && (
-        <div className="toast" role="status">
-          <span>{toast}</span>
-        </div>
-      )}
+      <div role="status">
+        {toast && (
+          <div className="toast">
+            <span>{toast}</span>
+          </div>
+        )}
+      </div>
     </>
   );
 }
 
+const VISUALLY_HIDDEN: CSSProperties = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+};
+
 function MenuSkeleton() {
   return (
-    <div className="stack" aria-busy="true" aria-label="Loading the menu">
+    <div className="stack" aria-busy="true">
+      <span role="status" style={VISUALLY_HIDDEN}>
+        Loading the menu
+      </span>
       <span className={`skeleton ${styles.skeletonTitle}`} />
       <div className="card card-flush">
         {[0, 1, 2].map((n) => (

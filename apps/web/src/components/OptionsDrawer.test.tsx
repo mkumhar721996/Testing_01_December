@@ -30,6 +30,23 @@ describe('OptionsDrawer', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('wraps Tab focus inside the drawer and restores focus to the opener on close', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    const { unmount } = render(<OptionsDrawer item={margherita} onClose={vi.fn()} onAdd={vi.fn()} />);
+    const close = screen.getByRole('button', { name: 'Close' });
+    const add = screen.getByRole('button', { name: /Add to cart/ });
+    close.focus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).not.toBe(opener);
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
+    expect(add).toBeDisabled();
+    unmount();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
   it('adds checked add-ons to the price', () => {
     render(<OptionsDrawer item={margherita} onClose={vi.fn()} onAdd={vi.fn()} />);
     fireEvent.click(screen.getByLabelText(/Small, 9 in/));
