@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
 import { fetchMenu, type Menu, type MenuItem } from '../api/menu';
 import { useCart } from '../cart/CartProvider';
 import CartPill from '../components/CartPill';
@@ -179,19 +178,10 @@ export default function MenuPage() {
   );
 }
 
-const VISUALLY_HIDDEN: CSSProperties = {
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-};
-
 function MenuSkeleton() {
   return (
     <div className="stack" aria-busy="true">
-      <span role="status" style={VISUALLY_HIDDEN}>
+      <span role="status" className="sr-only">
         Loading the menu
       </span>
       <span className={`skeleton ${styles.skeletonTitle}`} />
