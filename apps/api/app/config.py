@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     web_base_url: str = "http://localhost:5173"
     invitation_ttl_hours: int = 168
     import_max_rows: int = 500
+    import_max_bytes: int = 5 * 1024 * 1024
 
 
 settings = Settings()

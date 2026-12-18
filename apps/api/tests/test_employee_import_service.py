@@ -235,3 +235,11 @@ def test_unsupported_and_missing_columns_refused():
 def test_blank_rows_ignored_and_headers_case_insensitive():
     data = make_csv(row(), [""] * 7, header=[h.upper() for h in HEADER])
     assert len(parse_upload("f.csv", data)) == 1
+
+
+def test_blank_row_padding_beyond_the_scan_cap_is_refused(monkeypatch):
+    monkeypatch.setattr("app.services.employee_import.settings.import_max_rows", 2)
+    padding = make_csv(row(), *[",,,,,," for _ in range(100)])
+    with pytest.raises(ImportRefused) as refused:
+        parse_upload("f.csv", padding)
+    assert refused.value.code == "too_many_rows"

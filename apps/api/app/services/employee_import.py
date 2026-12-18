@@ -21,7 +21,9 @@ from app.models import EMPLOYEE_STATUSES, Account, Department, Employee, JobTitl
 logger = logging.getLogger(__name__)
 
 COLUMNS = ("Name", "Work email", "Department", "Job title", "Manager", "Start date", "Status")
-_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_UNREADABLE = "The file could not be read as Excel (.xlsx) or CSV (.csv)."
+_SCAN_CAP_FACTOR = 20
+_EMAIL_RE =re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class ImportRefused(Exception):
@@ -72,47 +74,64 @@ def _cell_text(value: object) -> str:
 
 
 def _read_records(filename: str, data: bytes) -> Iterable[list[str]]:
+    """Lazily yield the file's records, so a caller can stop reading early."""
     name = filename.lower()
-    try:
-        if name.endswith(".csv"):
+    if name.endswith(".csv"):
+        try:
             text = data.decode("utf-8-sig")
-            return [[c.strip() for c in rec] for rec in csv.reader(io.StringIO(text))]
-        if name.endswith(".xlsx"):
+        except UnicodeDecodeError as exc:
+            raise ImportRefused("unsupported_format", _UNREADABLE) from exc
+        return ([c.strip() for c in rec] for rec in csv.reader(io.StringIO(text)))
+    if name.endswith(".xlsx"):
+        try:
             workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
             sheet = workbook.worksheets[0]
-            return [[_cell_text(c) for c in rec] for rec in sheet.iter_rows(values_only=True)]
-    except Exception as exc:
-        raise ImportRefused(
-            "unsupported_format", "The file could not be read as Excel (.xlsx) or CSV (.csv)."
-        ) from exc
+        except Exception as exc:
+            raise ImportRefused("unsupported_format", _UNREADABLE) from exc
+        return ([_cell_text(c) for c in rec] for rec in sheet.iter_rows(values_only=True))
     raise ImportRefused("unsupported_format", "Upload an Excel (.xlsx) or CSV (.csv) file.")
 
 
 def parse_upload(filename: str, data: bytes) -> list[RawRow]:
-    records = list(_read_records(filename, data))
-    header = [h.strip().lower() for h in records[0]] if records else []
-    missing = [c for c in COLUMNS if c.lower() not in header]
-    if missing:
-        raise ImportRefused(
-            "missing_columns", "The first row must contain the columns: " + ", ".join(COLUMNS) + "."
-        )
-    index = {c: header.index(c.lower()) for c in COLUMNS}
-    rows = []
-    for number, record in enumerate(records[1:], start=2):
-        if not any(cell for cell in record):
-            continue
-        rows.append(
-            RawRow(
-                number,
-                {c: record[i] if i < len(record) else "" for c, i in index.items()},
-            )
-        )
     limit = settings.import_max_rows
-    if len(rows) > limit:
+    scan_cap = limit * _SCAN_CAP_FACTOR + 1  # bounds blank-row padding, e.g. a zip bomb
+    records = iter(_read_records(filename, data))
+    try:
+        header = [h.strip().lower() for h in next(records, [])]
+        missing = [c for c in COLUMNS if c.lower() not in header]
+        if missing:
+            raise ImportRefused(
+                "missing_columns",
+                "The first row must contain the columns: " + ", ".join(COLUMNS) + ".",
+            )
+        index = {c: header.index(c.lower()) for c in COLUMNS}
+        rows: list[RawRow] = []
+        row_count = 0  # counted past the limit, but only the first `limit` rows are kept
+        for number, record in enumerate(records, start=2):
+            if number > scan_cap:
+                raise ImportRefused(
+                    "too_many_rows",
+                    f"This file has too many rows, and the limit is {limit}.",
+                )
+            if not any(cell for cell in record):
+                continue
+            row_count += 1
+            if row_count <= limit:
+                rows.append(
+                    RawRow(
+                        number,
+                        {c: record[i] if i < len(record) else "" for c, i in index.items()},
+                    )
+                )
+    except ImportRefused:
+        raise
+    except Exception as exc:
+        raise ImportRefused("unsupported_format", _UNREADABLE) from exc
+    if row_count > limit:
         raise ImportRefused(
             "too_many_rows",
-            f"This file has {len(rows)} employee rows, and the limit is {limit}.",
-            row_count=len(rows),
+            f"This file has {row_count} employee rows, and the limit is {limit}.",
+            row_count=row_count,
         )
     return rows
 

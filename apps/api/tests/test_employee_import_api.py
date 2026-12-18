@@ -139,3 +139,20 @@ def test_import_creates_accounts(client, session_factory):
     post(client, csv_with([valid_row(1)]))
     with session_factory() as s:
         assert s.scalar(select(func.count(Account.id))) == 1
+
+
+def test_oversized_upload_is_refused_without_importing(client, session_factory, monkeypatch):
+    monkeypatch.setattr("app.routers.employee_imports.settings.import_max_bytes", 100)
+    response = post(client, csv_with([valid_row(i) for i in range(20)]))
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "unsupported_format"
+    assert employee_count(session_factory) == 1
+
+
+def test_log_email_backend_never_logs_the_message_body(caplog):
+    from app.mailer import LogEmailSender
+
+    with caplog.at_level("INFO", logger="app.mailer"):
+        LogEmailSender().send("a@x.test", "Welcome", "set it at /set-password?token=fake-token")
+    assert "a@x.test" in caplog.text and "Welcome" in caplog.text
+    assert "fake-token" not in caplog.text

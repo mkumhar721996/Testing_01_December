@@ -19,12 +19,23 @@ XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.s
 
 
 @router.post("")
-async def import_employees(
+def import_employees(  # plain def: FastAPI runs the blocking parse, DB and SMTP work in a thread
     file: UploadFile,
     session: Annotated[Session, Depends(get_session)],
     sender: Annotated[EmailSender, Depends(get_email_sender)],
 ) -> dict:
-    data = await file.read()
+    max_bytes = settings.import_max_bytes
+    data = file.file.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise HTTPException(
+            422,
+            detail={
+                "code": "unsupported_format",
+                "message": f"The file is larger than {max_bytes // (1024 * 1024)} MB.",
+                "row_count": None,
+                "limit": settings.import_max_rows,
+            },
+        )
     try:
         rows = parse_upload(file.filename or "", data)
     except ImportRefused as refused:

@@ -14,7 +14,8 @@ class EmailSender(Protocol):
 
 class LogEmailSender:
     def send(self, to: str, subject: str, body: str) -> None:
-        logger.info("Email to %s: %s\n%s", to, subject, body)
+        # The body can hold a live set-password link, so it is never logged.
+        logger.info("Email to %s: %s (body not logged; set EMAIL_BACKEND=smtp to deliver)", to, subject)
 
 
 class SmtpEmailSender:
