@@ -10,7 +10,7 @@ export default function CartPill({ onPress }: { onPress: () => void }) {
     <button
       type="button"
       className={styles.pill}
-      aria-label={`Open cart: ${count} items, total ${total}`}
+      aria-label={`Open cart: ${count} ${count === 1 ? 'item' : 'items'}, total ${total}`}
       onClick={onPress}
     >
       <Icon name="tag" />

@@ -61,7 +61,8 @@ export async function fetchMenu(signal?: AbortSignal): Promise<Menu> {
       pages.push(page);
       offset = page.next_offset;
     }
-    if (!changed || restarts === MAX_RESTARTS) break;
+    if (!changed) break;
+    if (restarts === MAX_RESTARTS) throw new Error('Menu kept changing while loading');
   }
   return { version: pages[0].version, categories: merge(pages) };
 }

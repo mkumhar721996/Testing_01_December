@@ -1,3 +1,5 @@
+from collections import OrderedDict
+
 from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -10,8 +12,9 @@ router = APIRouter()
 
 PAGE_SIZE = 50
 
-# Serialized pages keyed by (stamp, limit, offset); only the current stamp is kept.
-_page_cache: dict[tuple[str, int, int], bytes] = {}
+# Serialized pages keyed by (stamp, limit, offset); LRU-bounded because limit/offset are caller-chosen.
+CACHE_MAX_ENTRIES = 256
+_page_cache: OrderedDict[tuple[str, int, int], bytes] = OrderedDict()
 
 
 def menu_stamp(session: Session) -> str:
@@ -110,9 +113,13 @@ def get_menu(
         return Response(status_code=304, headers=headers)
     key = (stamp, limit, offset)
     body = _page_cache.get(key)
-    if body is None:
+    if body is not None:
+        _page_cache.move_to_end(key)
+    else:
         body = _build_page(session, stamp, limit, offset).model_dump_json().encode()
         for old in [k for k in _page_cache if k[0] != stamp]:
             _page_cache.pop(old, None)
         _page_cache[key] = body
+        while len(_page_cache) > CACHE_MAX_ENTRIES:
+            _page_cache.popitem(last=False)
     return Response(content=body, media_type="application/json", headers=headers)

@@ -61,7 +61,7 @@ describe('MenuPage', () => {
     fireEvent.click(screen.getByLabelText(/Medium, 12 in/));
     fireEvent.click(screen.getByLabelText(/Classic/));
     fireEvent.click(add);
-    expect(screen.getByRole('button', { name: 'Open cart: 1 items, total $15.00' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open cart: 1 item, total $15.00' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

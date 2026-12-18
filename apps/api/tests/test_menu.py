@@ -197,3 +197,11 @@ def test_unlisted_excluded_from_total(client, session):
     body = client.get("/menu").json()
     assert body["total_items"] == 3
     assert body["version"] == client.get("/menu").headers["etag"].strip('"')
+
+
+def test_page_cache_is_bounded(client):
+    from app.routers import menu as menu_router
+
+    for offset in range(menu_router.CACHE_MAX_ENTRIES + 20):
+        assert client.get(f"/menu?limit=1&offset={offset}").status_code == 200
+    assert len(menu_router._page_cache) <= menu_router.CACHE_MAX_ENTRIES

@@ -72,6 +72,19 @@ describe('fetchMenu', () => {
     expect(menu.version).toBe('b');
   });
 
+  it('throws when the menu keeps changing past the restart limit', async () => {
+    const cat = [{ id: 1, name: 'Pizzas', items: items(0, 50) }];
+    let n = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: string) => {
+        const first = url.endsWith('offset=0');
+        return respond(page(first ? `v${n++}` : `v${n}x`, cat, first ? 50 : null));
+      }),
+    );
+    await expect(fetchMenu()).rejects.toThrow(/kept changing/);
+  });
+
   it('throws on a non-2xx response', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('no', { status: 500 })));
     await expect(fetchMenu()).rejects.toThrow();
