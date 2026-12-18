@@ -1,10 +1,13 @@
 from collections.abc import Callable, Coroutine
+from contextlib import AsyncExitStack
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, Response, UploadFile
+from fastapi.dependencies.utils import get_dependant, solve_dependencies
 from fastapi.routing import APIRoute
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.types import Message
 
 from app.auth import Principal, get_current_principal, require_hr
 from app.db import get_session
@@ -26,17 +29,53 @@ SIGNATURES = {
 }
 
 
+TOO_BIG = "The file is over the 10 MB limit. Choose a smaller file."
+
+
+def _hr_only(_: Annotated[Principal, Depends(require_hr)]) -> None:
+    """Stands in for the route's own HR check, which solve_dependencies runs for its sub-dependencies."""
+
+
 class SizeLimitedRoute(APIRoute):
-    """Refuses an oversized body from its Content-Length, before the body is parsed or spooled."""
+    """Authenticates an upload and bounds its body before the body is parsed or spooled.
+
+    FastAPI parses the multipart body before it solves the route's dependencies, so for POST the
+    caller is checked first here, and the bytes actually received are counted, whether or not
+    the request declares a Content-Length.
+    """
 
     def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
         handler = super().get_route_handler()
+        auth = get_dependant(path=self.path_format, call=_hr_only)
 
         async def limited(request: Request) -> Response:
+            if request.method != "POST":
+                return await handler(request)
+            async with AsyncExitStack() as stack:
+                solved = await solve_dependencies(
+                    request=request,
+                    dependant=auth,
+                    dependency_overrides_provider=request.app,
+                    async_exit_stack=stack,
+                    embed_body_fields=False,
+                )
+            if solved.errors:
+                raise HTTPException(422, "Invalid request.")
             length = request.headers.get("content-length", "")
             if length.isdigit() and int(length) > MAX_BODY_BYTES:
-                raise HTTPException(413, "The file is over the 10 MB limit. Choose a smaller file.")
-            return await handler(request)
+                raise HTTPException(413, TOO_BIG)
+            received = 0
+            receive = request.receive
+
+            async def counting_receive() -> Message:
+                nonlocal received
+                message = await receive()
+                received += len(message.get("body", b""))
+                if received > MAX_BODY_BYTES:
+                    raise HTTPException(413, TOO_BIG)
+                return message
+
+            return await handler(Request(request.scope, counting_receive))
 
         return limited
 

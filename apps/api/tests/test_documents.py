@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+from starlette.requests import Request
 
 from app.auth import Principal, get_current_principal
 from app.db import get_session
@@ -186,6 +187,73 @@ def test_huge_content_length_refused_before_parsing(hr_client):
         headers={"content-length": str(MB10 + 1024 * 1024), "content-type": "multipart/form-data"},
     )
     assert r.status_code == 413
+
+
+BOUNDARY = "testboundary"
+
+
+@pytest.fixture
+def parsed(monkeypatch):
+    """Records every time the app starts parsing a multipart body."""
+    calls = []
+    original = Request.form
+
+    def spy(self, *args, **kwargs):
+        calls.append(1)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Request, "form", spy)
+    return calls
+
+
+def chunked_upload(chunks, consumed):
+    head = (
+        f'--{BOUNDARY}\r\nContent-Disposition: form-data; name="doc_type"\r\n\r\nContract\r\n'
+        f'--{BOUNDARY}\r\nContent-Disposition: form-data; name="file"; filename="c.pdf"\r\n'
+        "Content-Type: application/pdf\r\n\r\n"
+    ).encode()
+
+    def body():
+        yield head + PDF
+        for _ in range(chunks):
+            consumed.append(1)
+            yield b"0" * (1024 * 1024)
+        yield f"\r\n--{BOUNDARY}--\r\n".encode()
+
+    return body()
+
+
+def test_chunked_oversize_body_refused_without_content_length(hr_client):
+    consumed = []
+    r = hr_client.post(
+        "/employees/7/documents",
+        content=chunked_upload(40, consumed),
+        headers={"content-type": f"multipart/form-data; boundary={BOUNDARY}"},
+    )
+    assert r.status_code == 413
+    assert names(hr_client) == []
+
+
+def test_unauthenticated_upload_refused_before_body_is_read(parsed):
+    consumed = []
+    r = TestClient(app).post(
+        "/employees/7/documents",
+        content=chunked_upload(5, consumed),
+        headers={"content-type": f"multipart/form-data; boundary={BOUNDARY}"},
+    )
+    assert r.status_code == 401
+    assert parsed == []
+
+
+def test_non_hr_upload_refused_before_body_is_read(make_client, parsed):
+    consumed = []
+    r = make_client(7, False).post(
+        "/employees/7/documents",
+        content=chunked_upload(5, consumed),
+        headers={"content-type": f"multipart/form-data; boundary={BOUNDARY}"},
+    )
+    assert r.status_code == 403
+    assert parsed == []
 
 
 @pytest.mark.postgres
