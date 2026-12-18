@@ -1,9 +1,10 @@
-import styles from './App.module.css';
+import { CartProvider } from './cart/CartProvider';
+import MenuPage from './pages/MenuPage';
 
 export default function App() {
   return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>comp_web_app</h1>
-    </main>
+    <CartProvider>
+      <MenuPage />
+    </CartProvider>
   );
 }
