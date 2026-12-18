@@ -1,0 +1,69 @@
+openapi: 3.1.0
+info:
+  title: Employee imports
+  version: 1.0.0
+paths:
+  /api/employee-imports:
+    post:
+      summary: Import employees from an .xlsx or .csv file (HR only)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "200":
+          description: Import finished; valid rows were created, others skipped.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, created, invitations_sent, invitations_failed, skipped]
+                properties:
+                  total: { type: integer }
+                  created: { type: integer }
+                  invitations_sent: { type: integer }
+                  invitations_failed: { type: integer }
+                  skipped:
+                    type: array
+                    items:
+                      type: object
+                      required: [row, name, email, kind, reason]
+                      properties:
+                        row: { type: integer, description: "File row number, header is row 1" }
+                        name: { type: string }
+                        email: { type: string }
+                        kind: { type: string, enum: [invalid, duplicate] }
+                        reason: { type: string }
+        "401":
+          description: Not signed in as HR.
+        "422":
+          description: File refused; nothing was imported.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: object
+                    required: [code, message, row_count, limit]
+                    properties:
+                      code: { type: string, enum: [unsupported_format, missing_columns, too_many_rows] }
+                      message: { type: string }
+                      row_count: { type: [integer, "null"] }
+                      limit: { type: integer }
+  /api/employee-imports/template:
+    get:
+      summary: Download the standard template (.xlsx, header row only)
+      responses:
+        "200":
+          description: The template workbook.
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        "401":
+          description: Not signed in as HR.

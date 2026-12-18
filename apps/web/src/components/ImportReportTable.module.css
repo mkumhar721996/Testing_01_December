@@ -1,0 +1,24 @@
+.sectionTitle {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heading);
+  margin: 0;
+}
+
+.mono {
+  font-family: var(--font-family-mono);
+}
+
+.caption {
+  text-align: left;
+  padding: var(--space-1) var(--density-padding);
+}
+
+.table td {
+  overflow-wrap: anywhere;
+}
+
+td.wrap,
+th.wrap {
+  height: auto;
+  padding-block: var(--space-1);
+}
