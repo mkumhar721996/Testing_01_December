@@ -1,9 +1,50 @@
-.app {
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--page-gutter);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+  min-height: var(--header-height);
 }
 
-.title {
-  font-size: 2rem;
+.brand {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-lg);
+  color: var(--color-fg);
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.topnav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-fg-muted);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.topnav a:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-fg);
+}
+
+.topnav a[aria-current='page'] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}
+
+.topnav a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
 }
