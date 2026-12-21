@@ -37,4 +37,7 @@ toolchain:
   python: '3.12'
 package_install_commands:
   npm: npm install {name}@{version}
-  uv: uv add {requirement}
+  uv: uv add --no-sync {requirement}
+requires_tools:
+- npm
+- uv
