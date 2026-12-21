@@ -15,6 +15,8 @@ live in `tokens.css`.
   Status text goes on its own soft fill, the pairing that is contrast-checked.
 - Light and dark are both supported: `tokens.css` follows the system setting and
   `[data-theme="light"]` / `[data-theme="dark"]` pin one. Test a screen in both.
+- Two more light-family themes are available beside light and dark: `[data-theme="sepia"]` (warm, low glare, for long reading sessions) and `[data-theme="contrast"]` (black text and strong borders, for people who need more separation). Light stays the default and a screen never hard-codes a theme, because the person or the platform picks it; they swap the same semantic tokens, so no screen needs theme-specific rules.
+- Accent colours (`--color-accent-teal`, `--color-accent-rose`, `--color-accent-indigo`, each with a `-text` and `-soft` form) add variety to categories, labels and avatars through `.badge-teal`, `.badge-rose`, `.badge-indigo`, `.avatar-*` and `.card-accent-*`. They carry no status meaning, so never use one for success, warning, danger or info.
 - Charts use `--color-viz-1` to `--color-viz-6` in order, with `--color-on-viz-n` for a label on a
   series; a sixth series is the limit, beyond it group the rest as "Other".
 
@@ -94,9 +96,10 @@ The main navigation is the sidebar in `app-shell.html`, in this order; a screen 
 - **Boards** (`kanban`): the list of boards and each board's columns and cards, because boards are the product's main object.
 - **My tasks** (`check`): every task assigned to the signed-in person across boards, so they never have to open each board to find their work.
 - **Settings** (`sliders`): account, workspace and team settings, kept last because it is used least.
+- Below 820px the sidebar hides behind a menu button (`menu` glyph, drawn in the shell's own sprite) in the header, so content gets the full width on phones.
 - The header holds only global actions: Search (`search`), Alerts (`bell`) and the person's avatar. A section never adds its own item there, so the header stays the same on every screen.
 - Add no fifth section without a design-system change; a new area goes inside Boards or Settings as a tab in the `.toolbar`, so the sidebar stays short.
-- Every screen puts exactly one `<h1>` (the `.page-title` heading, `--font-size-3xl`) first inside `<main class="app-content">`, because the shell supplies none and each page needs a level-one heading for assistive technology.
+- The shell supplies the page's one `<h1>` (the product name, `.app-title`, in the header), so an empty shell still has a level-one heading for assistive technology. A screen's visible title (the `.page-title` heading, `--font-size-3xl`) is an `<h2>` first inside `<main class="app-content">`, so the page never has two level-one headings.
 - Nav labels are the section names above, in sentence case, because they are also the page titles (`--font-size-3xl`).
 
 ## Imagery and illustration
