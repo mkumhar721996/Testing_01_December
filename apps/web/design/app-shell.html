@@ -27,6 +27,7 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: var(--header-height);
   padding: 0 var(--page-gutter); background: var(--color-surface); border-bottom: var(--border-width) solid var(--color-border);
 }
+.app-title { margin: 0; font-family: var(--font-family-heading); font-size: var(--font-size-lg); font-weight: var(--font-weight-heading); line-height: var(--line-height-tight); color: var(--color-fg); }
 .app-header-spacer { flex: 1; }
 .app-content { flex: 1; width: 100%; max-width: var(--container-xl); margin-inline: auto; padding: var(--density-padding) var(--page-gutter); min-width: 0; }
 .app-footer { padding: var(--space-4) var(--page-gutter); border-top: var(--border-width) solid var(--color-border); color: var(--color-fg-faint); font-size: var(--font-size-sm); }
@@ -58,6 +59,7 @@
 <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Due</title><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Label</title><path d="M3 3h8.5L21 12.5 12.5 21 3 11.5z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
 <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Comment</title><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Menu</title><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>Delete</title><path d="M5 7h14l-1 14H6z"/><path d="M3 7h18M9 7V4h6v3"/><path d="M10 11v6M14 11v6"/></symbol>
 </svg>
 <nav id="app-nav" class="app-nav" data-arc-shell-part="nav" aria-label="Main" hidden><a class="app-brand" href="#"><span class="app-brand-mark" aria-hidden="true">P</span><span>Product</span></a>
@@ -69,6 +71,7 @@
 <div class="app-main">
 <header class="app-header" data-arc-shell-part="header">
   <button class="btn btn-ghost btn-icon app-menu" type="button" data-toggle="app-nav" aria-controls="app-nav" aria-expanded="false" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <h1 class="app-title">Product</h1>
   <div class="app-header-spacer"></div>
   <button class="btn btn-ghost btn-icon" type="button" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
   <button class="btn btn-ghost btn-icon" type="button" aria-label="Alerts"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></button>

@@ -374,3 +374,48 @@ pre.code, .code-block {
 }
 
 /* arc:additions (the design system's own rules below this line are kept on regeneration) */
+
+/* Accent colours */
+.badge-teal { background: var(--color-accent-teal-soft); color: var(--color-accent-teal-text); }
+.badge-rose { background: var(--color-accent-rose-soft); color: var(--color-accent-rose-text); }
+.badge-indigo { background: var(--color-accent-indigo-soft); color: var(--color-accent-indigo-text); }
+.card-accent-primary { border-top: var(--border-width-strong) solid var(--color-primary); }
+.card-accent-teal { border-top: var(--border-width-strong) solid var(--color-accent-teal); }
+.card-accent-rose { border-top: var(--border-width-strong) solid var(--color-accent-rose); }
+.card-accent-indigo { border-top: var(--border-width-strong) solid var(--color-accent-indigo); }
+.avatar-teal { background: var(--color-accent-teal-soft); color: var(--color-accent-teal-text); }
+.avatar-rose { background: var(--color-accent-rose-soft); color: var(--color-accent-rose-text); }
+.avatar-indigo { background: var(--color-accent-indigo-soft); color: var(--color-accent-indigo-text); }
+
+/* Extra themes: pin with data-theme="sepia" or data-theme="contrast". Both are light-family, so the
+   status, accent and chart colours from the light set stay valid on them. */
+:root[data-theme="sepia"], [data-theme="sepia"] {
+  color-scheme: light;
+  --color-bg: var(--theme-sepia-color-bg);
+  --color-surface: var(--theme-sepia-color-surface);
+  --color-surface-subtle: var(--theme-sepia-color-surface-subtle);
+  --color-border: var(--theme-sepia-color-border);
+  --color-border-strong: var(--theme-sepia-color-border-strong);
+  --color-fg: var(--theme-sepia-color-fg);
+  --color-fg-muted: var(--theme-sepia-color-fg-muted);
+  --color-fg-faint: var(--theme-sepia-color-fg-faint);
+  --color-primary: var(--theme-sepia-color-primary);
+  --color-on-primary: var(--theme-sepia-color-on-primary);
+  --color-primary-soft: var(--theme-sepia-color-primary-soft);
+  --color-primary-text: var(--theme-sepia-color-primary-text);
+}
+:root[data-theme="contrast"], [data-theme="contrast"] {
+  color-scheme: light;
+  --color-bg: var(--theme-contrast-color-bg);
+  --color-surface: var(--theme-contrast-color-surface);
+  --color-surface-subtle: var(--theme-contrast-color-surface-subtle);
+  --color-border: var(--theme-contrast-color-border);
+  --color-border-strong: var(--theme-contrast-color-border-strong);
+  --color-fg: var(--theme-contrast-color-fg);
+  --color-fg-muted: var(--theme-contrast-color-fg-muted);
+  --color-fg-faint: var(--theme-contrast-color-fg-faint);
+  --color-primary: var(--theme-contrast-color-primary);
+  --color-on-primary: var(--theme-contrast-color-on-primary);
+  --color-primary-soft: var(--theme-contrast-color-primary-soft);
+  --color-primary-text: var(--theme-contrast-color-primary-text);
+}
