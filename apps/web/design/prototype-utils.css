@@ -419,3 +419,90 @@ pre.code, .code-block {
   --color-primary-soft: var(--theme-contrast-color-primary-soft);
   --color-primary-text: var(--theme-contrast-color-primary-text);
 }
+
+/* Mint is light-family like sepia and contrast: it swaps the core set only. */
+:root[data-theme="mint"], [data-theme="mint"] {
+  color-scheme: light;
+  --color-bg: var(--theme-mint-color-bg);
+  --color-surface: var(--theme-mint-color-surface);
+  --color-surface-subtle: var(--theme-mint-color-surface-subtle);
+  --color-border: var(--theme-mint-color-border);
+  --color-border-strong: var(--theme-mint-color-border-strong);
+  --color-fg: var(--theme-mint-color-fg);
+  --color-fg-muted: var(--theme-mint-color-fg-muted);
+  --color-fg-faint: var(--theme-mint-color-fg-faint);
+  --color-primary: var(--theme-mint-color-primary);
+  --color-on-primary: var(--theme-mint-color-on-primary);
+  --color-primary-soft: var(--theme-mint-color-primary-soft);
+  --color-primary-text: var(--theme-mint-color-primary-text);
+}
+
+/* Dark-family themes: midnight and contrast-dark. Light status, accent and chart colours would fail on
+   a dark surface, so both also swap those roles to the shared theme-night set. */
+:root[data-theme="midnight"], [data-theme="midnight"],
+:root[data-theme="contrast-dark"], [data-theme="contrast-dark"] {
+  color-scheme: dark;
+  --color-success: var(--theme-night-color-success);
+  --color-success-text: var(--theme-night-color-success);
+  --color-success-soft: var(--theme-night-color-success-soft);
+  --color-warning: var(--theme-night-color-warning);
+  --color-warning-text: var(--theme-night-color-warning);
+  --color-warning-soft: var(--theme-night-color-warning-soft);
+  --color-danger: var(--theme-night-color-danger);
+  --color-danger-text: var(--theme-night-color-danger);
+  --color-danger-soft: var(--theme-night-color-danger-soft);
+  --color-info: var(--theme-night-color-info);
+  --color-info-text: var(--theme-night-color-info-text);
+  --color-info-soft: var(--theme-night-color-info-soft);
+  --color-danger-solid: var(--theme-night-color-danger);
+  --color-on-danger-solid: var(--theme-night-color-on-solid);
+  --color-accent-teal: var(--theme-night-color-accent-teal);
+  --color-accent-teal-text: var(--theme-night-color-accent-teal-text);
+  --color-accent-teal-soft: var(--theme-night-color-accent-teal-soft);
+  --color-accent-rose: var(--theme-night-color-accent-rose);
+  --color-accent-rose-text: var(--theme-night-color-accent-rose-text);
+  --color-accent-rose-soft: var(--theme-night-color-accent-rose-soft);
+  --color-accent-indigo: var(--theme-night-color-accent-indigo);
+  --color-accent-indigo-text: var(--theme-night-color-accent-indigo-text);
+  --color-accent-indigo-soft: var(--theme-night-color-accent-indigo-soft);
+  --color-viz-1: var(--theme-night-color-viz-1);
+  --color-viz-2: var(--theme-night-color-viz-2);
+  --color-viz-3: var(--theme-night-color-viz-3);
+  --color-viz-4: var(--theme-night-color-viz-4);
+  --color-viz-5: var(--theme-night-color-viz-5);
+  --color-viz-6: var(--theme-night-color-viz-6);
+  --color-on-viz-1: var(--theme-night-color-on-solid);
+  --color-on-viz-2: var(--theme-night-color-on-solid);
+  --color-on-viz-3: var(--theme-night-color-on-solid);
+  --color-on-viz-4: var(--theme-night-color-on-solid);
+  --color-on-viz-5: var(--theme-night-color-on-solid);
+  --color-on-viz-6: var(--theme-night-color-on-solid);
+}
+:root[data-theme="midnight"], [data-theme="midnight"] {
+  --color-bg: var(--theme-midnight-color-bg);
+  --color-surface: var(--theme-midnight-color-surface);
+  --color-surface-subtle: var(--theme-midnight-color-surface-subtle);
+  --color-border: var(--theme-midnight-color-border);
+  --color-border-strong: var(--theme-midnight-color-border-strong);
+  --color-fg: var(--theme-midnight-color-fg);
+  --color-fg-muted: var(--theme-midnight-color-fg-muted);
+  --color-fg-faint: var(--theme-midnight-color-fg-faint);
+  --color-primary: var(--theme-midnight-color-primary);
+  --color-on-primary: var(--theme-midnight-color-on-primary);
+  --color-primary-soft: var(--theme-midnight-color-primary-soft);
+  --color-primary-text: var(--theme-midnight-color-primary-text);
+}
+:root[data-theme="contrast-dark"], [data-theme="contrast-dark"] {
+  --color-bg: var(--theme-contrast-dark-color-bg);
+  --color-surface: var(--theme-contrast-dark-color-surface);
+  --color-surface-subtle: var(--theme-contrast-dark-color-surface-subtle);
+  --color-border: var(--theme-contrast-dark-color-border);
+  --color-border-strong: var(--theme-contrast-dark-color-border-strong);
+  --color-fg: var(--theme-contrast-dark-color-fg);
+  --color-fg-muted: var(--theme-contrast-dark-color-fg-muted);
+  --color-fg-faint: var(--theme-contrast-dark-color-fg-faint);
+  --color-primary: var(--theme-contrast-dark-color-primary);
+  --color-on-primary: var(--theme-contrast-dark-color-on-primary);
+  --color-primary-soft: var(--theme-contrast-dark-color-primary-soft);
+  --color-primary-text: var(--theme-contrast-dark-color-primary-text);
+}
