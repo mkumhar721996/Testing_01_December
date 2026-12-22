@@ -5,7 +5,7 @@ describe('priceError', () => {
     expect(priceError('0')).toBe('Price must be greater than 0.00. The lowest price is 0.01.');
   });
   it('refuses a negative price (AC21)', () => {
-    expect(priceError('-1.00')).not.toBe('');
+    expect(priceError('-1.00')).toBe('Price must be greater than 0.00. The lowest price is 0.01.');
   });
   it('refuses three decimal places (AC22)', () => {
     expect(priceError('4.995')).toBe('Use up to 2 decimal places, for example 4.99.');

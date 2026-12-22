@@ -29,6 +29,9 @@ export default function CustomerMenuPage() {
   if (state.status === 'loading') {
     body = (
       <div className="stack" aria-busy="true">
+        <p role="status" className="sr-only">
+          Loading menu
+        </p>
         <span className={`skeleton ${styles['skeleton-line']}`} />
         <div className="card card-flush">
           {[0, 1, 2].map((i) => (

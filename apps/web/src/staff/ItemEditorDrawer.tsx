@@ -61,7 +61,10 @@ export function ItemEditorDrawer({
       form: '',
     };
     setErrors(next);
-    if (next.name || next.price) return;
+    if (next.name || next.price) {
+      document.getElementById(next.name ? 'f-name' : 'f-price')?.focus();
+      return;
+    }
     const input = {
       category_id: categoryId,
       name: name.trim(),
@@ -99,6 +102,7 @@ export function ItemEditorDrawer({
             type="text"
             autoComplete="off"
             value={name}
+            aria-invalid={!!errors.name}
             aria-describedby="f-name-err"
             onChange={(e) => setName(e.target.value)}
           />
@@ -132,6 +136,7 @@ export function ItemEditorDrawer({
             inputMode="decimal"
             autoComplete="off"
             value={price}
+            aria-invalid={!!errors.price}
             aria-describedby="f-price-hint f-price-err"
             onChange={(e) => setPrice(e.target.value)}
           />

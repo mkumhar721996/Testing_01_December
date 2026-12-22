@@ -148,6 +148,9 @@ export default function StaffMenuPage() {
   if (status === 'loading') {
     body = (
       <div className="stack" aria-busy="true">
+        <p role="status" className="sr-only">
+          Loading menu
+        </p>
         <span className={`skeleton ${styles['skeleton-title']}`} />
         <div className="card card-flush">
           {[0, 1, 2].map((i) => (
@@ -295,7 +298,11 @@ export default function StaffMenuPage() {
                   </button>
                 </div>
                 <div className="card card-flush">
-                  {c.item_count === 0 ? (
+                  {c.item_count > 0 && items.length === 0 ? (
+                    <div className={styles['menu-row']}>
+                      <p className="text-muted">Use Load more below to see the items in this category.</p>
+                    </div>
+                  ) : c.item_count === 0 ? (
                     <div className={styles['menu-row']}>
                       <p className="text-muted">
                         No items in this category yet. Use Add item to put the first one here.
@@ -388,11 +395,9 @@ export default function StaffMenuPage() {
           onConfirm={() => void run(replaceSampleMenu, 'Sample menu replaced')}
         />
       )}
-      {toast && (
-        <div className="toast" role="status">
-          <span>{toast}</span>
-        </div>
-      )}
+      <div role="status" className={toast ? 'toast' : undefined}>
+        {toast && <span>{toast}</span>}
+      </div>
     </div>
   );
 }

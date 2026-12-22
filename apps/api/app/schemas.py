@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints, model_validator
 
 from app.models import OptionKind
 
@@ -16,11 +16,22 @@ class _In(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class _Patch(_In):
+    """A field may be left out, but none of them accepts an explicit null."""
+
+    @model_validator(mode="after")
+    def _no_explicit_null(self):
+        for field in self.model_fields_set:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
+
+
 class CategoryIn(_In):
     name: Name
 
 
-class CategoryPatch(_In):
+class CategoryPatch(_Patch):
     name: Name | None = None
     hidden: bool | None = None
 
@@ -41,7 +52,7 @@ class ItemIn(_In):
     options: list[OptionIn] = []
 
 
-class ItemPatch(_In):
+class ItemPatch(_Patch):
     category_id: int | None = None
     name: Name | None = None
     description: Annotated[str, Field(max_length=500)] | None = None

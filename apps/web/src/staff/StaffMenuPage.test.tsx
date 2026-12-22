@@ -74,7 +74,7 @@ describe('StaffMenuPage', () => {
   it('shows Sold out after marking an item sold out (AC8)', async () => {
     fakeApi(base());
     render(<StaffMenuPage />);
-    click(await screen.findByRole('button', { name: 'Mark Margherita pizza sold out' }));
+    click(await screen.findByRole('button', { name: 'Mark sold out: Margherita pizza' }));
     const row = screen.getByText('Margherita pizza').closest('.menu-row') as HTMLElement;
     expect(await within(row).findByText('Sold out')).toBeInTheDocument();
   });

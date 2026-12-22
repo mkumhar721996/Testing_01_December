@@ -44,7 +44,7 @@ export function MenuRow({
           <button
             type="button"
             className="btn btn-secondary"
-            aria-label={item.sold_out ? `Mark ${name} available` : `Mark ${name} sold out`}
+            aria-label={item.sold_out ? `Mark available: ${name}` : `Mark sold out: ${name}`}
             onClick={() => onAction('sold', item)}
           >
             {item.sold_out ? 'Mark available' : 'Mark sold out'}
