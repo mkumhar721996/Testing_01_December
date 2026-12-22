@@ -1,9 +1,20 @@
-import styles from './App.module.css';
+import { useEffect, useState } from 'react';
+import CustomerMenuPage from './customer/CustomerMenuPage';
+import { NAVIGATE_EVENT } from './navigate';
+import StaffMenuPage from './staff/StaffMenuPage';
 
 export default function App() {
-  return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>comp_web_app</h1>
-    </main>
-  );
+  const [path, setPath] = useState(window.location.pathname);
+
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    window.addEventListener(NAVIGATE_EVENT, sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener(NAVIGATE_EVENT, sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  return path === '/staff/menu' ? <StaffMenuPage /> : <CustomerMenuPage />;
 }
