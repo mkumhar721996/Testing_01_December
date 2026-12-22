@@ -8,7 +8,7 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-.section-head .btn {
+.section-head :global(.btn) {
   min-height: var(--control-height-lg);
 }
 
@@ -23,7 +23,7 @@
 .menu-row:last-child {
   border-bottom: 0;
 }
-.menu-row .btn {
+.menu-row :global(.btn) {
   min-height: var(--control-height-lg);
 }
 .menu-row.is-soldout {

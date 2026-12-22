@@ -1,4 +1,4 @@
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
@@ -64,6 +64,9 @@ def _commit_category(session: Session) -> None:
         raise DuplicateCategory from None
 
 
+MENU_ITEM_LOCK_KEY = 46_500
+
+
 def create_category(session: Session, data: CategoryIn) -> Category:
     position = session.scalar(select(func.coalesce(func.max(Category.position), -1) + 1))
     category = Category(name=data.name, position=position)
@@ -89,8 +92,10 @@ def delete_category(session: Session, category_id: int) -> None:
 
 
 def create_item(session: Session, data: ItemIn, limit: int) -> Item:
-    # Lock the single settings row so two concurrent adds cannot both pass at limit - 1.
-    session.get(MenuSettings, 1, with_for_update=True)
+    # Serialise adds so two concurrent ones cannot both pass at limit - 1. The advisory
+    # lock does not depend on the settings row existing; SQLite has no concurrent writers.
+    if session.get_bind().dialect.name == "postgresql":
+        session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": MENU_ITEM_LOCK_KEY})
     _category(session, data.category_id)
     if session.scalar(select(func.count(Item.id))) >= limit:
         session.rollback()

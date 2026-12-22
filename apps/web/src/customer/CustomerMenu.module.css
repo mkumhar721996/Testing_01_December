@@ -9,7 +9,7 @@
 .cust-item:last-child {
   border-bottom: 0;
 }
-.cust-item .btn {
+.cust-item :global(.btn) {
   min-height: var(--control-height-lg);
 }
 .cust-item.is-soldout {

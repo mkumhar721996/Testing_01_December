@@ -81,11 +81,13 @@ const send = (method: string, path: string, body?: unknown) =>
 /** Loads pages of 50 items until at least `count` items (or all of them) are held. */
 export async function fetchStaffMenu(count = PAGE_SIZE): Promise<StaffMenu> {
   let menu: StaffMenu | undefined;
+  let received = 0;
   do {
     const offset = menu ? menu.items.length : 0;
     const page = await request<StaffMenu>(`/api/staff/menu?limit=${PAGE_SIZE}&offset=${offset}`);
+    received = page.items.length;
     menu = menu ? { ...page, items: [...menu.items, ...page.items] } : page;
-  } while (menu.items.length < Math.min(count, menu.total_items));
+  } while (received > 0 && menu.items.length < Math.min(count, menu.total_items));
   return menu;
 }
 
