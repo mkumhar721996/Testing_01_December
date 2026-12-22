@@ -1,0 +1,43 @@
+.page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding-bottom: var(--space-8);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--page-gutter);
+  min-height: var(--header-height);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-fg-muted);
+  margin: 0;
+}
+
+.illus {
+  width: 100%;
+  max-height: 160px;
+  height: 96px;
+  border-radius: var(--radius-card);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+}
+
+.skeleton {
+  height: var(--density-row-height);
+}
