@@ -1,0 +1,65 @@
+.wrap {
+  min-height: 100vh;
+  padding: var(--space-4) var(--page-gutter) var(--space-8);
+  background: var(--color-bg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heading);
+  margin-bottom: var(--space-3);
+}
+
+.brandMark {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: grid;
+  place-items: center;
+}
+
+.card {
+  padding: var(--space-4);
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-fg-muted);
+  margin: 0;
+}
+
+.small {
+  font-size: var(--font-size-sm);
+}
+
+.link {
+  color: var(--color-primary-text);
+  background: none;
+  border: 0;
+  padding: var(--space-1) 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  min-height: var(--control-height-md);
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.skeleton {
+  height: var(--control-height-md);
+}
