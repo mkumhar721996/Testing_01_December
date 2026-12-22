@@ -180,3 +180,66 @@ def test_sessions_and_reset_tokens_store_only_hashes(client, user, sender, sign_
     plain_reset = reset_token(client, sender)
     assert plain_session not in db.scalar(select(UserSession.token_hash))
     assert plain_reset not in db.scalar(select(PasswordResetToken.token_hash))
+
+
+def test_reset_email_is_sent_after_the_response_not_inside_the_service(db, clock, sender, user):
+    from app.services.auth import request_reset
+
+    send = request_reset(db, clock, "a@x.com")
+    assert sender.sent == []
+    send(sender)
+    assert len(sender.sent) == 1
+
+
+def test_reset_request_for_unknown_address_has_nothing_to_send(db, clock):
+    from app.services.auth import request_reset
+
+    assert request_reset(db, clock, "ghost@x.com") is None
+
+
+def test_repeat_reset_request_within_cooldown_sends_nothing_and_keeps_first_link(
+    client, user, sender
+):
+    token = reset_token(client, sender)
+    r = client.post("/api/auth/password-reset/request", json={"email": "a@x.com"})
+    assert r.status_code == 202 and r.json() == {"status": "sent"}
+    assert len(sender.sent) == 1
+    assert client.get(f"/api/auth/password-reset/{token}").status_code == 204
+
+
+def test_reset_request_allowed_again_after_cooldown(client, user, sender, clock):
+    reset_token(client, sender)
+    clock.advance(minutes=3)
+    client.post("/api/auth/password-reset/request", json={"email": "a@x.com"})
+    assert len(sender.sent) == 2
+
+
+def test_reset_requests_per_client_are_capped_with_identical_response(
+    client, make_user, sender
+):
+    from app.config import settings
+
+    total = settings.reset_requests_per_ip + 3
+    for i in range(total):
+        make_user(f"u{i}@x.com")
+    responses = [
+        client.post("/api/auth/password-reset/request", json={"email": f"u{i}@x.com"})
+        for i in range(total)
+    ]
+    assert {(r.status_code, r.json()["status"]) for r in responses} == {(202, "sent")}
+    assert len(sender.sent) == settings.reset_requests_per_ip
+
+
+def test_reset_request_cap_frees_up_after_the_window(client, make_user, sender, clock):
+    from app.config import settings
+
+    for i in range(settings.reset_requests_per_ip + 1):
+        make_user(f"u{i}@x.com")
+        client.post("/api/auth/password-reset/request", json={"email": f"u{i}@x.com"})
+    assert len(sender.sent) == settings.reset_requests_per_ip
+    clock.advance(minutes=settings.reset_ip_window_minutes)
+    client.post(
+        "/api/auth/password-reset/request",
+        json={"email": f"u{settings.reset_requests_per_ip}@x.com"},
+    )
+    assert len(sender.sent) == settings.reset_requests_per_ip + 1

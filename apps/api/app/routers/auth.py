@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -66,11 +66,17 @@ def me(user: Annotated[UserAccount, Depends(current_user)]) -> dict[str, str]:
 @router.post("/password-reset/request", status_code=202)
 def reset_request(
     body: ResetRequestBody,
+    request: Request,
+    background: BackgroundTasks,
     db: Db,
     clock: Clk,
     sender: Annotated[EmailSender, Depends(get_email_sender)],
 ) -> dict[str, str]:
-    service.request_reset(db, clock, sender, body.email)
+    client_id = request.client.host if request.client else "unknown"
+    if service.reset_request_allowed(clock, client_id):
+        send = service.request_reset(db, clock, body.email)
+        if send is not None:
+            background.add_task(send, sender)
     return {"status": "sent"}
 
 

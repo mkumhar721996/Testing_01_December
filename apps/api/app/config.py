@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     lockout_threshold: int = 5
     lockout_minutes: int = 15
     reset_token_hours: int = 1
+    reset_cooldown_minutes: int = 2
+    reset_requests_per_ip: int = 10
+    reset_ip_window_minutes: int = 10
     min_password_length: int = 8
     smtp_host: str = "localhost"
     smtp_port: int = 1025

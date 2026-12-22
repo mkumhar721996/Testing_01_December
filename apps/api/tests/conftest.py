@@ -35,6 +35,13 @@ class FakeEmailSender:
         self.sent.append((to, subject, body))
 
 
+@pytest.fixture(autouse=True)
+def clear_reset_throttle():
+    from app.services import auth
+
+    auth._ip_hits.clear()
+
+
 @pytest.fixture
 def engine():
     engine = create_engine(

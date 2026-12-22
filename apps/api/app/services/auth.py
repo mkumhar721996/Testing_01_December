@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from sqlalchemy import delete, select
@@ -13,6 +14,7 @@ from app.security import hash_password, hash_token, new_token, verify_password
 logger = logging.getLogger(__name__)
 
 _DUMMY_HASH = hash_password("timing-equaliser")
+_ip_hits: dict[str, list[datetime]] = {}
 
 
 class SignInError(Exception):
@@ -96,11 +98,43 @@ def deactivate_user(db: Session, user: UserAccount) -> None:
     db.commit()
 
 
-def request_reset(db: Session, clock: Clock, sender: EmailSender, email: str) -> None:
+def reset_request_allowed(clock: Clock, client_id: str) -> bool:
+    """Per-client cap on reset requests; callers answer a refused one like any other."""
+    now = clock.now()
+    window = timedelta(minutes=settings.reset_ip_window_minutes)
+    hits = [t for t in _ip_hits.get(client_id, []) if now - t < window]
+    allowed = len(hits) < settings.reset_requests_per_ip
+    if allowed:
+        hits.append(now)
+    if hits:
+        _ip_hits[client_id] = hits
+    else:
+        _ip_hits.pop(client_id, None)
+    return allowed
+
+
+def request_reset(
+    db: Session, clock: Clock, email: str
+) -> Callable[[EmailSender], None] | None:
+    """Store a fresh reset token and return the email send to run after the response.
+
+    Sending is left to the caller so the response time does not reveal whether an account exists.
+    """
     user = _user_by_email(db, email)
     if user is None or not user.is_active:
-        return
+        return None
     now = clock.now()
+    cooldown = timedelta(minutes=settings.reset_cooldown_minutes)
+    issued_after = now + timedelta(hours=settings.reset_token_hours) - cooldown
+    recent = db.scalar(
+        select(PasswordResetToken.token_hash).where(
+            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.used_at.is_(None),
+            PasswordResetToken.expires_at > issued_after,
+        )
+    )
+    if recent is not None:
+        return None
     db.execute(
         delete(PasswordResetToken).where(
             PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None)
@@ -119,10 +153,15 @@ def request_reset(db: Session, clock: Clock, sender: EmailSender, email: str) ->
         "Use this link to set a new password. It works once and expires in "
         f"{settings.reset_token_hours} hour.\n\n{settings.app_base_url}/reset/{token}\n"
     )
-    try:
-        sender.send(user.email, "Reset your Product password", body)
-    except Exception:
-        logger.exception("Could not send the password reset email")
+    recipient = user.email
+
+    def send(sender: EmailSender) -> None:
+        try:
+            sender.send(recipient, "Reset your Product password", body)
+        except Exception:
+            logger.exception("Could not send the password reset email")
+
+    return send
 
 
 def _valid_reset_token(db: Session, clock: Clock, token: str) -> PasswordResetToken:
