@@ -92,6 +92,24 @@ def test_signoff_over_two_percent_blocks_completion(session):
         mark_complete(session, entry.id)
 
 
+def test_later_failing_signoff_overrides_earlier_passing_one(session):
+    entry = _migrated(session)[0]
+    record_functional_check(session, entry.id, "r")
+    record_visual_signoff(session, entry.id, reviewer="r", diff_percent=1.0)
+    record_visual_signoff(session, entry.id, reviewer="r", diff_percent=8.0)
+    with pytest.raises(NotCompletable):
+        mark_complete(session, entry.id)
+
+
+def test_later_passing_signoff_overrides_earlier_failing_one(session):
+    entry = _migrated(session)[0]
+    record_functional_check(session, entry.id, "r")
+    record_visual_signoff(session, entry.id, reviewer="r", diff_percent=8.0)
+    record_visual_signoff(session, entry.id, reviewer="r", diff_percent=1.0)
+    mark_complete(session, entry.id)
+    assert entry.status == EntryStatus.COMPLETE
+
+
 def test_signoff_at_two_percent_allows_completion(session):
     entry = _migrated(session)[0]
     record_functional_check(session, entry.id, "r")

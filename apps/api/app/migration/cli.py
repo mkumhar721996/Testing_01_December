@@ -6,7 +6,7 @@ import sys
 
 from app.db import SessionLocal, engine
 from app.migration.completion import closeout_report
-from app.migration.inventory import InventoryAlreadyTaken, take_inventory
+from app.migration.inventory import InvalidInventory, InventoryAlreadyTaken, take_inventory
 from app.migration.migrate import migrate_all
 from app.migration.models import Base
 
@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "inventory":
             try:
                 print(json.dumps(take_inventory(session, nodes), indent=2))
-            except InventoryAlreadyTaken as exc:
+            except (InventoryAlreadyTaken, InvalidInventory) as exc:
                 print(exc, file=sys.stderr)
                 return 1
         else:

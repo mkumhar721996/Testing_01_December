@@ -157,13 +157,13 @@ def mark_complete(session: Session, entry_id: int) -> None:
         ),
     ):
         reasons.append("unresolved functional difference")
-    if not _exists(
-        session,
-        select(VisualSignoff.id).where(
-            VisualSignoff.entry_id == entry_id,
-            VisualSignoff.diff_percent <= MAX_VISUAL_DIFF_PERCENT,
-        ),
-    ):
+    latest_diff = session.scalars(
+        select(VisualSignoff.diff_percent)
+        .where(VisualSignoff.entry_id == entry_id)
+        .order_by(VisualSignoff.id.desc())
+        .limit(1)
+    ).first()
+    if latest_diff is None or latest_diff > MAX_VISUAL_DIFF_PERCENT:
         reasons.append("no visual sign-off with at most 2% of pixels differing")
     if reasons:
         raise NotCompletable(reasons)

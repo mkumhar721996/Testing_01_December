@@ -1,6 +1,11 @@
 import pytest
 
-from app.migration.inventory import InventoryAlreadyTaken, read_inventory, take_inventory
+from app.migration.inventory import (
+    InvalidInventory,
+    InventoryAlreadyTaken,
+    read_inventory,
+    take_inventory,
+)
 from tests.conftest import node
 
 FIXTURE_NODES = [
@@ -39,3 +44,15 @@ def test_inventory_frozen_after_kickoff(session):
     with pytest.raises(InventoryAlreadyTaken):
         take_inventory(session, [node(1, "Partner"), node(99, "Partner")])
     assert [e.node_id for e in read_inventory(session)] == [1]
+
+
+def test_duplicate_nid_rejected_without_partial_insert(session):
+    with pytest.raises(InvalidInventory, match="duplicate node id 1"):
+        take_inventory(session, [node(1, "Partner"), node(1, "Partner", path="/other")])
+    assert read_inventory(session) == []
+
+
+def test_duplicate_path_rejected_without_partial_insert(session):
+    with pytest.raises(InvalidInventory, match="duplicate path"):
+        take_inventory(session, [node(1, "Partner", path="/a"), node(2, "Partner", path="a/")])
+    assert read_inventory(session) == []
