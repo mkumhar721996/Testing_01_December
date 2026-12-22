@@ -1,9 +1,19 @@
-import styles from './App.module.css';
+import { Route, Routes } from 'react-router-dom';
+import AppShell from './components/AppShell';
+import HomePage from './pages/HomePage';
+import ProfilePage from './pages/ProfilePage';
+import StubPage from './pages/StubPage';
 
 export default function App() {
   return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>comp_web_app</h1>
-    </main>
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<HomePage />} />
+        <Route path="leave" element={<StubPage title="Leave" epic="leave" />} />
+        <Route path="attendance" element={<StubPage title="Attendance" epic="attendance" />} />
+        <Route path="payslips" element={<StubPage title="Payslips" epic="payslip" />} />
+        <Route path="profile" element={<ProfilePage />} />
+      </Route>
+    </Routes>
   );
 }

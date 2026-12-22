@@ -1,0 +1,44 @@
+.title {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.muted {
+  color: var(--color-fg-muted);
+}
+
+.flush {
+  margin: 0;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.retry {
+  margin-top: var(--space-2);
+}
+
+.passwordForm {
+  max-width: var(--container-sm);
+}
+
+.skeletonLine {
+  height: var(--space-6);
+}
+
+.skeletonField {
+  height: var(--control-height-lg);
+}
+
+.skeletonBlock {
+  height: var(--space-8);
+}

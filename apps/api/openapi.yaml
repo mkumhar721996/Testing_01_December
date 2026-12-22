@@ -1,0 +1,88 @@
+openapi: 3.1.0
+info:
+  title: comp_web_api
+  version: 0.1.0
+paths:
+  /me/profile:
+    get:
+      summary: Read the signed-in employee's own profile
+      responses:
+        "200":
+          description: The profile
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Profile"}
+        "401": {description: Not signed in}
+    patch:
+      summary: Update phone, address and emergency contact only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ProfileUpdate"}
+      responses:
+        "200":
+          description: Saved; the updated profile
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Profile"}
+        "401": {description: Not signed in}
+        "422":
+          description: Rejected, nothing saved. Field messages in errors.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FieldErrors"}
+  /me/password:
+    post:
+      summary: Change the signed-in employee's password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PasswordChange"}
+      responses:
+        "204": {description: Password changed}
+        "401": {description: Not signed in}
+        "422":
+          description: Wrong current password or new password breaks the rules; nothing changed.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FieldErrors"}
+components:
+  schemas:
+    Profile:
+      type: object
+      required: [name, work_email, department, job_title, manager, start_date, status, date_of_birth, phone, address, emergency_contact]
+      properties:
+        name: {type: string}
+        work_email: {type: string}
+        department: {type: string}
+        job_title: {type: string}
+        manager: {type: [string, "null"]}
+        start_date: {type: string, format: date}
+        status: {type: string}
+        date_of_birth: {type: string, format: date}
+        phone: {type: string}
+        address: {type: string}
+        emergency_contact: {type: string}
+    ProfileUpdate:
+      type: object
+      additionalProperties: false
+      required: [phone]
+      properties:
+        phone: {type: string}
+        address: {type: string}
+        emergency_contact: {type: string}
+    PasswordChange:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password: {type: string}
+        new_password: {type: string}
+    FieldErrors:
+      type: object
+      required: [errors]
+      properties:
+        errors:
+          type: object
+          additionalProperties: {type: string}
