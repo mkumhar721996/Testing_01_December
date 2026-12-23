@@ -1,0 +1,76 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "comp_web_api", "version": "0.1.0" },
+  "paths": {
+    "/health": { "get": { "responses": { "200": { "description": "Service is up" } } } },
+    "/api/auth/sign-in": {
+      "post": {
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SignIn" } } } },
+        "responses": {
+          "200": { "description": "Signed in; sets an HttpOnly session cookie", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "401": { "description": "One generic refusal for a wrong password or an unknown account" }
+        }
+      }
+    },
+    "/api/auth/sign-out": { "post": { "responses": { "204": { "description": "Session ended" } } } },
+    "/api/auth/me": {
+      "get": {
+        "responses": {
+          "200": { "description": "The signed-in member", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "401": { "description": "Not signed in" }
+        }
+      }
+    },
+    "/api/auth/set-password": {
+      "post": {
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SetPassword" } } } },
+        "responses": { "204": { "description": "Password set" }, "400": { "description": "Link expired, used or password too short" } }
+      }
+    },
+    "/api/members": {
+      "get": {
+        "responses": {
+          "200": { "description": "Team members", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Member" } } } } },
+          "401": { "description": "Not signed in" }
+        }
+      },
+      "post": {
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateMember" } } } },
+        "responses": {
+          "201": { "description": "Account created and set-password link emailed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Member" } } } },
+          "401": { "description": "Not signed in" },
+          "409": { "description": "Email already exists" },
+          "422": { "description": "Invalid name or email" },
+          "502": { "description": "Email could not be sent; nothing was saved" }
+        }
+      }
+    },
+    "/api/runs": {
+      "get": {
+        "responses": {
+          "200": { "description": "Runs (empty until run storage exists)", "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object" } } } } },
+          "401": { "description": "Not signed in" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SignIn": { "type": "object", "required": ["email", "password"], "properties": { "email": { "type": "string" }, "password": { "type": "string" } } },
+      "SetPassword": { "type": "object", "required": ["token", "password"], "properties": { "token": { "type": "string" }, "password": { "type": "string" } } },
+      "CreateMember": { "type": "object", "required": ["name", "email"], "properties": { "name": { "type": "string" }, "email": { "type": "string" } } },
+      "User": { "type": "object", "required": ["id", "name", "email"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "email": { "type": "string" } } },
+      "Member": {
+        "type": "object",
+        "required": ["id", "name", "email", "created_at", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "enum": ["Active", "Invited"] }
+        }
+      }
+    }
+  }
+}
