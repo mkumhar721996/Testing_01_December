@@ -1,0 +1,33 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--page-gutter) var(--page-gutter) var(--space-8);
+}
+
+.card {
+  width: 100%;
+  max-width: var(--container-sm);
+  align-items: center;
+  text-align: center;
+}
+
+.illus {
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-card);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+}
+
+.title {
+  font-size: var(--font-size-2xl);
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-fg-muted);
+  margin: 0;
+}
