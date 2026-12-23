@@ -129,7 +129,8 @@ def test_two_members_have_identical_access(make_client, add_member):
     results = []
     for email in ("priya@example.com", "tomas@example.com"):
         c = make_client()
-        c.post("/api/auth/sign-in", json={"email": email, "password": PASSWORD})
+        signed = c.post("/api/auth/sign-in", json={"email": email, "password": PASSWORD})
+        assert signed.status_code == 200
         me = c.get("/api/auth/me")
         results.append(
             (
@@ -141,4 +142,14 @@ def test_two_members_have_identical_access(make_client, add_member):
                 c.get("/api/runs").json(),
             )
         )
+    for result in results:
+        assert result[0] == result[2] == result[4] == 200
     assert results[0] == results[1]
+
+
+def test_validation_error_does_not_echo_password(client):
+    secret = "hunter2-very-secret"
+    r = client.post("/api/auth/sign-in", json={"password": secret})
+    assert r.status_code == 422
+    assert secret not in r.text
+    assert "input" not in r.json()["detail"][0]

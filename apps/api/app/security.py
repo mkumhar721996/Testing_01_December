@@ -11,22 +11,18 @@ def _scrypt(password: str, salt: bytes) -> bytes:
     return hashlib.scrypt(password.encode(), salt=salt, n=_N, r=_R, p=_P)
 
 
-_DUMMY_HASH = ""
-
-
 def hash_password(password: str) -> str:
     salt = os.urandom(16)
     return f"scrypt${salt.hex()}${_scrypt(password, salt).hex()}"
 
 
+_DUMMY_HASH = hash_password("dummy-password")
+
+
 def verify_password(password: str, stored: str | None) -> bool:
     """Check a password; a missing hash still costs one scrypt run and is always refused."""
-    global _DUMMY_HASH
     if not stored:
-        if not _DUMMY_HASH:
-            _DUMMY_HASH = hash_password("dummy-password")
-        stored = _DUMMY_HASH
-        verify_password(password, stored)
+        verify_password(password, _DUMMY_HASH)
         return False
     try:
         _, salt_hex, digest_hex = stored.split("$")

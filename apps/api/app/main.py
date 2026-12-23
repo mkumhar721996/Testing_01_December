@@ -1,7 +1,9 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from app.bootstrap import seed_first_member
 from app.db import SessionLocal, engine
@@ -23,3 +25,10 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(members.router)
 app.include_router(runs.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+    # Default body echoes `input`, which can carry passwords and tokens.
+    detail = [{"loc": e["loc"], "msg": e["msg"]} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": detail})
