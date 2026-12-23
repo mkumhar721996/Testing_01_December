@@ -1,9 +1,24 @@
-.app {
-  max-width: 40rem;
-  margin: 4rem auto;
-  padding: 0 1rem;
+.topbar {
+  display: flex;
+  align-items: center;
+  min-height: var(--header-height);
+  padding: 0 var(--page-gutter);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .title {
-  font-size: 2rem;
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
+}
+
+.content {
+  width: 100%;
+  max-width: var(--container-xl);
+  margin-inline: auto;
+  padding: var(--density-padding) var(--page-gutter);
+  box-sizing: border-box;
 }
