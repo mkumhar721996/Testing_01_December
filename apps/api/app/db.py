@@ -4,10 +4,15 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
+from app.models import Base
 
 # Engine creation is lazy: no connection is opened until first use.
 engine = create_engine(settings.database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
+
+
+def init_db() -> None:
+    Base.metadata.create_all(engine)
 
 
 def get_session() -> Iterator[Session]:
