@@ -1,0 +1,115 @@
+openapi: 3.1.0
+info:
+  title: comp_web_api accounts
+  version: 1.0.0
+paths:
+  /auth/signup:
+    post:
+      summary: Customer sign-up (password minimum 8 characters)
+      requestBody: {$ref: '#/components/requestBodies/Credentials'}
+      responses:
+        '201': {description: Customer account created, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '400': {description: Generic refusal that does not say whether the email is registered}
+        '422': {description: Password shorter than 8 characters (detail password_too_short) or invalid email}
+  /auth/signin:
+    post:
+      summary: Sign in; sets the HttpOnly session cookie
+      requestBody: {$ref: '#/components/requestBodies/Credentials'}
+      responses:
+        '200': {description: Signed in, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {description: One generic message for a wrong password or unknown email}
+        '429': {description: 5 failed sign-ins for the email within 15 minutes}
+  /auth/signout:
+    post:
+      summary: End the session and clear the cookie
+      responses:
+        '204': {description: Signed out}
+  /auth/me:
+    get:
+      summary: The signed-in user
+      responses:
+        '200': {description: The user, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {description: Not signed in or session expired}
+  /auth/first-password/{token}:
+    get:
+      summary: Email the first-password link belongs to
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: The invited email, content: {application/json: {schema: {type: object, properties: {email: {type: string}}}}}}
+        '410': {description: Link expired, used or unknown}
+  /auth/first-password:
+    post:
+      summary: Set the first password from an emailed link (single use)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties: {token: {type: string}, password: {type: string}}
+      responses:
+        '200': {description: Password set; the person is not signed in}
+        '410': {description: Link expired, used or unknown}
+        '422': {description: Password shorter than 8 characters}
+  /admin/accounts:
+    get:
+      summary: List accounts (admin only)
+      responses:
+        '200': {description: Accounts, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Account'}}}}}
+        '401': {description: Not signed in}
+        '403': {description: Not an admin}
+    post:
+      summary: Create an admin account and email a first-password link (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [email], properties: {email: {type: string}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/AccountCreated'}}}}
+        '401': {description: Not signed in}
+        '403': {description: Not an admin}
+        '409': {description: Email already has an account}
+  /admin/accounts/{id}/resend:
+    post:
+      summary: Issue and email a fresh first-password link (admin only)
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Link issued, content: {application/json: {schema: {$ref: '#/components/schemas/AccountCreated'}}}}
+        '401': {description: Not signed in}
+        '403': {description: Not an admin}
+        '404': {description: No such account}
+        '409': {description: Account already has a password}
+components:
+  requestBodies:
+    Credentials:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email, password]
+            properties: {email: {type: string}, password: {type: string}}
+  schemas:
+    User:
+      type: object
+      required: [email, role]
+      properties: {email: {type: string}, role: {enum: [customer, admin]}}
+    Account:
+      type: object
+      required: [id, email, role, status, created_at]
+      properties:
+        id: {type: integer}
+        email: {type: string}
+        role: {enum: [customer, admin]}
+        status: {enum: [active, invitation_sent]}
+        created_at: {type: string, format: date-time}
+    AccountCreated:
+      allOf:
+        - $ref: '#/components/schemas/Account'
+        - type: object
+          required: [email_sent]
+          properties: {email_sent: {type: boolean}}
