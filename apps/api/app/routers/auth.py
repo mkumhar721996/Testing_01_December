@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -92,8 +92,16 @@ def set_password(
         validate_password(body.password)
     except ValueError as err:
         raise HTTPException(status_code=400, detail=str(err)) from err
+    # Claim the token atomically so two concurrent requests cannot both use it.
+    claimed = session.execute(
+        update(SetPasswordToken)
+        .where(SetPasswordToken.token_hash == row.token_hash, SetPasswordToken.used_at.is_(None))
+        .values(used_at=datetime.now(UTC))
+    )
+    if claimed.rowcount != 1:
+        session.rollback()
+        raise invalid
     member = session.get(TeamMember, row.member_id)
     member.password_hash = hash_password(body.password)
-    row.used_at = datetime.now(UTC)
     session.commit()
     return Response(status_code=204)

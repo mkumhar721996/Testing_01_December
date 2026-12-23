@@ -71,6 +71,29 @@ def test_set_password_token_is_single_use(signed_in_client, mailer):
     assert again.status_code == 400
 
 
+def test_set_password_loses_race_when_token_claimed_after_read(
+    signed_in_client, mailer, session_factory, monkeypatch
+):
+    from datetime import UTC, datetime
+
+    from app.models import SetPasswordToken
+    from app.routers import auth as auth_router
+    from app.security import validate_password
+
+    t = _token(signed_in_client, mailer)
+
+    def claim_elsewhere(password):
+        # A concurrent request claims the token after this one read it as unused.
+        with session_factory() as other:
+            other.query(SetPasswordToken).update({"used_at": datetime.now(UTC)})
+            other.commit()
+        validate_password(password)
+
+    monkeypatch.setattr(auth_router, "validate_password", claim_elsewhere)
+    r = signed_in_client.post("/api/auth/set-password", json={"token": t, "password": PASSWORD})
+    assert r.status_code == 400
+
+
 def test_set_password_rejects_short_password_and_bad_token(signed_in_client, mailer):
     t = _token(signed_in_client, mailer)
     short = signed_in_client.post("/api/auth/set-password", json={"token": t, "password": "short"})
