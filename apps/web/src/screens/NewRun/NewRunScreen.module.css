@@ -1,0 +1,74 @@
+.title {
+  font-size: var(--font-size-3xl);
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-fg-muted);
+}
+
+.mono {
+  font-family: var(--font-family-mono);
+}
+
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--density-gap);
+  align-items: start;
+}
+
+.setup > .card {
+  padding: var(--density-padding);
+}
+
+.textarea {
+  min-height: calc(var(--space-9) + var(--space-4));
+  resize: vertical;
+  height: auto;
+  padding-block: var(--space-1);
+  line-height: var(--line-height-normal);
+}
+
+.credentials {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.legend {
+  font-weight: var(--font-weight-medium);
+  padding: 0;
+}
+
+.helpTitle {
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+.steps {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.summary dt {
+  color: var(--color-fg-muted);
+}
+
+.summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 819px) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
