@@ -1,0 +1,123 @@
+.viewTabs {
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.index,
+.skelIndex {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--density-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.index > li {
+  padding: var(--space-2);
+}
+
+.index :global(.stat-value) {
+  font-size: var(--font-size-2xl);
+}
+
+.skelTile {
+  height: var(--space-8);
+}
+
+.skelMain {
+  margin-top: var(--density-gap);
+}
+
+.skelBox {
+  height: calc(var(--space-8) * 3);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--density-gap);
+  align-items: start;
+}
+
+.legend {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.watchTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.watch {
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(var(--space-2) * -1);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: var(--density-row-height);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--color-surface-subtle);
+}
+
+.row[aria-current='true'] {
+  background: var(--color-primary-soft);
+}
+
+.row:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.symbol {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-medium);
+}
+
+.name {
+  display: block;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-regular);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 1023px) {
+  .index,
+  .skelIndex {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .index,
+  .skelIndex {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

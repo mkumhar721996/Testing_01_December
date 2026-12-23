@@ -1,9 +1,15 @@
 import styles from './App.module.css';
+import StockDashboard from './StockDashboard';
 
 export default function App() {
   return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>comp_web_app</h1>
-    </main>
+    <>
+      <header className={styles.topbar}>
+        <h1 className={styles.title}>Markets</h1>
+      </header>
+      <main className={styles.content}>
+        <StockDashboard />
+      </main>
+    </>
   );
 }
