@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { setPassword as sendPassword } from '../api';
+import { ApiError, setPassword as sendPassword } from '../api';
 import styles from './SignInScreen.module.css';
 
 const MIN_LENGTH = 10;
 const EXPIRED =
   'This link has expired or was already used. Ask a teammate to create a new account link for you.';
+const TRY_AGAIN = 'Something went wrong. Please try again.';
 
 export default function SetPasswordScreen({ onSignIn }: { onSignIn: () => void }) {
   const token = new URLSearchParams(window.location.search).get('token') ?? '';
@@ -30,8 +31,8 @@ export default function SetPasswordScreen({ onSignIn }: { onSignIn: () => void }
     try {
       await sendPassword(token, password);
       setDone(true);
-    } catch {
-      setError(EXPIRED);
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 400 ? EXPIRED : TRY_AGAIN);
       setPending(false);
     }
   }
