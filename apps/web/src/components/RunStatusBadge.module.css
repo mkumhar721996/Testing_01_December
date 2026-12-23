@@ -1,0 +1,13 @@
+.badge {
+  font-size: var(--font-size-sm);
+  padding-block: var(--space-1);
+}
+
+.liveDot {
+  display: inline-block;
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  margin-right: var(--space-1);
+}
