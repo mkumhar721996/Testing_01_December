@@ -57,4 +57,12 @@ describe('App', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
+
+  it('keeps a signed-in user on the set-password link', async () => {
+    window.history.pushState({}, '', '/set-password?token=abc');
+    mockFetch({ 'GET /api/auth/me': { status: 200, body: USER } });
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Set your password' })).toBeInTheDocument();
+    expect(window.location.pathname + window.location.search).toBe('/set-password?token=abc');
+  });
 });

@@ -48,7 +48,7 @@ function Routes() {
   }, [title, state.status]);
 
   useEffect(() => {
-    if (state.status === 'signedIn' && !['/', '/runs', '/members', '/runs/new'].includes(path)) {
+    if (state.status === 'signedIn' && !['/', '/runs', '/members', '/runs/new', '/set-password'].includes(path)) {
       navigate('/runs', true);
     }
   }, [state.status, path, navigate]);
