@@ -1,0 +1,105 @@
+openapi: 3.1.0
+info:
+  title: comp_web_api categories
+  version: 1.0.0
+paths:
+  /api/categories:
+    get:
+      summary: List the category tree
+      responses:
+        "200":
+          description: Parent categories with their sub-categories, ordered by lower(name).
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CategoryNode" }
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      summary: Create a category or sub-category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+                parent_id: { type: [integer, "null"] }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/categories/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    patch:
+      summary: Rename a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        "200":
+          description: Renamed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      summary: Remove a category with no sub-categories and no products
+      responses:
+        "204": { description: Removed }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+components:
+  responses:
+    Error:
+      description: "detail.code is one of admin_required, name_required, name_taken, too_deep, has_children, has_products, not_found"
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: object
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+  schemas:
+    Category:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        parent_id: { type: [integer, "null"] }
+    ChildNode:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        product_count: { type: integer }
+    CategoryNode:
+      allOf:
+        - $ref: "#/components/schemas/ChildNode"
+        - type: object
+          properties:
+            children:
+              type: array
+              items: { $ref: "#/components/schemas/ChildNode" }
