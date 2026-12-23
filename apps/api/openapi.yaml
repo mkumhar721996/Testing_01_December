@@ -1,0 +1,32 @@
+openapi: 3.1.0
+info:
+  title: comp_web_api
+  version: 0.1.0
+paths:
+  /auth/facebook:
+    post:
+      summary: Sign in or register with a Facebook access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [access_token]
+              properties:
+                access_token: { type: string }
+      responses:
+        '200':
+          description: Signed in; an HttpOnly `session` cookie is set.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, name]
+                properties:
+                  id: { type: string }
+                  name: { type: string }
+        '401':
+          description: Facebook did not accept the token (`facebook_login_failed`).
+        '503':
+          description: Facebook login is not configured (`facebook_not_configured`).

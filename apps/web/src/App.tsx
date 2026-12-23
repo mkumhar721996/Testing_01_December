@@ -1,9 +1,37 @@
-import styles from './App.module.css';
+import { useEffect, useState } from 'react';
+import iconSprite from '../design/icons.svg?raw';
+import type { SignedInUser } from './auth/api';
+import type { FacebookResult } from './auth/facebook';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
 
-export default function App() {
+type Props = {
+  login?: {
+    startFacebookLogin?: () => Promise<FacebookResult>;
+    signInWithFacebook?: (accessToken: string) => Promise<SignedInUser>;
+  };
+};
+
+export default function App({ login }: Props) {
+  const [path, setPath] = useState(window.location.pathname);
+  const [user, setUser] = useState<SignedInUser | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  function signedIn(signedInUser: SignedInUser) {
+    setUser(signedInUser);
+    window.history.pushState({}, '', '/home');
+    setPath('/home');
+  }
+
   return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>comp_web_app</h1>
-    </main>
+    <>
+      <div hidden dangerouslySetInnerHTML={{ __html: iconSprite }} />
+      {path === '/home' ? <HomePage user={user} /> : <LoginPage {...login} onSignedIn={signedIn} />}
+    </>
   );
 }
