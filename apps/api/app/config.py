@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     facebook_app_id: str = ""
     facebook_app_secret: str = ""
     session_ttl_hours: int = 24
+    # Set SESSION_COOKIE_SECURE=false only for plain-HTTP local development.
+    session_cookie_secure: bool = True
 
 
 settings = Settings()

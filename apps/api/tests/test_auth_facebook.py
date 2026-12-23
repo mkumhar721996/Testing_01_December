@@ -57,6 +57,19 @@ def test_facebook_login_creates_user_and_session(client: TestClient, db):
         assert session.scalar(select(func.count()).select_from(User)) == 1
 
 
+def test_session_cookie_is_secure_by_default(client: TestClient):
+    response = client.post("/auth/facebook", json={"access_token": "t"})
+    assert "secure" in response.headers["set-cookie"].lower().split("; ")
+
+
+def test_session_cookie_secure_can_be_disabled_for_local_dev(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(settings, "session_cookie_secure", False)
+    response = client.post("/auth/facebook", json={"access_token": "t"})
+    assert "secure" not in response.headers["set-cookie"].lower().split("; ")
+
+
 def test_facebook_login_failure_sets_no_session(client: TestClient, db):
     def failing(token: str) -> FacebookProfile:
         raise FacebookLoginError("bad token")

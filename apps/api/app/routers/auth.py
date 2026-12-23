@@ -57,6 +57,7 @@ def facebook_login(
         session_id,
         max_age=int(ttl.total_seconds()),
         httponly=True,
+        secure=settings.session_cookie_secure,
         samesite="lax",
     )
     return UserOut(id=user.id, name=user.name)
