@@ -1,0 +1,77 @@
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--density-gap);
+}
+
+.flushHeader {
+  padding: var(--density-padding) var(--density-padding) 0;
+}
+
+.flushTable {
+  border: 0;
+  border-radius: 0;
+}
+
+.teacher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.attnList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attnList li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.attnList li:last-child {
+  border-bottom: 0;
+}
+
+.attnName {
+  font-weight: var(--font-weight-medium);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-sm);
+}
+
+.rowLink {
+  color: var(--color-primary-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.rowLink:hover {
+  text-decoration: underline;
+}
+
+.rowLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.skelLine {
+  height: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+@media (max-width: 820px) {
+  .mainGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

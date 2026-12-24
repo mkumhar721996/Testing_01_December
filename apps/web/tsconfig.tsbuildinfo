@@ -1,1 +1,1 @@
-{"root":["./src/App.test.tsx","./src/App.tsx","./src/main.tsx","./src/setupTests.ts","./src/vite-env.d.ts","./vite.config.ts"],"version":"5.9.3"}
+{"root":["./src/App.test.tsx","./src/App.tsx","./src/main.tsx","./src/navigation.ts","./src/setupTests.ts","./src/vite-env.d.ts","./src/api/schoolOverview.ts","./src/components/AppShell.test.tsx","./src/components/AppShell.tsx","./src/components/Icon.tsx","./src/screens/SchoolOverview.test.tsx","./src/screens/SchoolOverview.tsx","./vite.config.ts"],"version":"5.9.3"}

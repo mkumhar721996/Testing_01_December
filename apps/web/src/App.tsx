@@ -1,9 +1,10 @@
-import styles from './App.module.css';
+import AppShell from './components/AppShell';
+import SchoolOverview from './screens/SchoolOverview';
 
 export default function App() {
   return (
-    <main className={styles.app}>
-      <h1 className={styles.title}>comp_web_app</h1>
-    </main>
+    <AppShell>
+      <SchoolOverview />
+    </AppShell>
   );
 }
