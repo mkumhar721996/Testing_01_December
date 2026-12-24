@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import select
@@ -8,6 +8,11 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.models import SessionToken, User
+
+
+def utc_now() -> datetime:
+    """Naive UTC, matching the naive `expires_at` column (always stored in UTC)."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 @dataclass(frozen=True)
@@ -23,7 +28,7 @@ def get_current_user(request: Request, session: Session = Depends(get_session)) 
         session.execute(
             select(User)
             .join(SessionToken, SessionToken.user_id == User.id)
-            .where(SessionToken.token == token, SessionToken.expires_at > datetime.now())
+            .where(SessionToken.token == token, SessionToken.expires_at > utc_now())
         ).scalar_one_or_none()
         if token
         else None

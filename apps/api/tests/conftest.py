@@ -20,6 +20,7 @@ from app.models import (
     Term,
     User,
 )
+from app.auth import utc_now
 from app.routers.school import get_now, get_today
 
 TODAY = date(2026, 12, 24)  # a Thursday
@@ -153,7 +154,7 @@ def make_session_cookie(seeded_session):
         delta = timedelta(hours=-1 if expired else 1)
         token = f"fake-token-{user.id}-{roles}-{expired}"
         seeded_session.add(
-            SessionToken(token=token, user_id=user.id, expires_at=datetime.now() + delta)
+            SessionToken(token=token, user_id=user.id, expires_at=utc_now() + delta)
         )
         seeded_session.commit()
         return token
