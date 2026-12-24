@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: comp_web_api
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        "200":
+          description: The API is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: {type: string}
+  /hr/dashboard:
+    get:
+      summary: HR dashboard (headcount, leave, open HR tasks); HR role only
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: The dashboard, built from the project's own database
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HrDashboard"
+        "401":
+          description: No valid session
+        "403":
+          description: Signed in without the hr role
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+  schemas:
+    HrDashboard:
+      type: object
+      required: [headcount, leave, open_tasks]
+      properties:
+        headcount:
+          type: object
+          required: [total, by_department]
+          properties:
+            total: {type: integer}
+            by_department:
+              type: array
+              items:
+                type: object
+                required: [department, count]
+                properties:
+                  department: {type: string}
+                  count: {type: integer}
+        leave:
+          type: object
+          required: [on_leave_today, pending_requests]
+          properties:
+            on_leave_today: {type: integer}
+            pending_requests: {type: integer}
+        open_tasks:
+          type: array
+          items:
+            type: object
+            required: [id, title, due_date]
+            properties:
+              id: {type: integer}
+              title: {type: string}
+              due_date: {type: string, format: date}
