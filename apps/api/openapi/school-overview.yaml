@@ -1,0 +1,82 @@
+openapi: 3.1.0
+info:
+  title: School overview
+  version: 1.0.0
+paths:
+  /api/school/overview:
+    get:
+      summary: Everything the School overview screen shows
+      description: Needs a `session` cookie for a user with the teacher or admin role.
+      responses:
+        "200":
+          description: The overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolOverview"
+        "401":
+          description: No session, or the session has expired
+        "403":
+          description: Signed in without the teacher or admin role
+components:
+  schemas:
+    SchoolOverview:
+      type: object
+      required: [today, term, has_data, tiles, classes, needs_attention]
+      properties:
+        today: {type: string, format: date}
+        term:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [name, week_number]
+              properties:
+                name: {type: string}
+                week_number: {type: integer}
+        has_data: {type: boolean}
+        tiles:
+          type: object
+          required: [students_enrolled, attendance_today, classes_today, fees_overdue]
+          properties:
+            students_enrolled:
+              type: object
+              properties: {count: {type: integer}, joined_this_term: {type: integer}}
+            attendance_today:
+              type: object
+              properties:
+                percentage: {type: [integer, "null"]}
+                present: {type: integer}
+                expected: {type: integer}
+            classes_today:
+              type: object
+              properties: {count: {type: integer}, awaiting_attendance: {type: integer}}
+            fees_overdue:
+              type: object
+              properties: {count: {type: integer}, oldest_days: {type: [integer, "null"]}}
+        classes:
+          type: array
+          description: Ordered by start time, earliest first
+          items:
+            type: object
+            properties:
+              id: {type: integer}
+              start_time: {type: string}
+              name: {type: string}
+              teacher: {type: string}
+              room: {type: string}
+              present: {type: string}
+              status: {type: string, enum: [attendance_taken, due_now, upcoming]}
+        needs_attention:
+          type: object
+          properties:
+            count: {type: integer}
+            items:
+              type: array
+              description: Ordered oldest first
+              items:
+                type: object
+                properties:
+                  id: {type: integer}
+                  name: {type: string}
+                  reason: {type: string}
+                  student_id: {type: [integer, "null"]}
